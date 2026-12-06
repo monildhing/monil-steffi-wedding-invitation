@@ -345,16 +345,22 @@ calendar file type.
 
 ### GitHub Pages
 
-A project site is served from a sub-folder, so set both of these:
+The live site is at <https://monildhing.github.io/monil-steffi-wedding-invitation/>
+(the bride's invitation at `…/bride/`).
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) tests, builds and
+publishes it on every push to `main`. It sets `VITE_BASE_PATH` and `VITE_SITE_URL`
+from the Pages settings, so they also follow a custom domain.
 
-```bash
-VITE_BASE_PATH=/your-repo-name/
-VITE_SITE_URL=https://your-username.github.io/your-repo-name
-```
+One-time setup on GitHub:
 
-Then build, and publish `dist/` with a GitHub Actions workflow
-(**Settings → Pages → Source: GitHub Actions**, using the "Static HTML" starter
-with its `path` set to `./dist`, after a step that runs `npm ci && npm run build`).
+1. The repository must be **public**, unless the account has GitHub Pro.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+3. To save RSVPs, add `VITE_RSVP_ENDPOINT` under **Settings → Secrets and
+   variables → Actions → Variables**, then re-run the workflow from the
+   **Actions** tab (**Deploy to GitHub Pages → Run workflow**).
+
+Pushing a change to the workflow file needs a token with the **Workflows**
+permission.
 
 ### After deploying
 
