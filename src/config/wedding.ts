@@ -76,7 +76,12 @@ export interface Venue {
   address: string;
   /** Opens Google Maps (browser or the Maps app on phones). */
   mapsUrl: string;
-  /** Optional embeddable map (no API key required). */
+  /**
+   * Optional embeddable map (no API key required). Use the address from Google
+   * Maps → Share → Embed a map (https://www.google.com/maps/embed?pb=…). The old
+   * maps.google.com/maps?…&output=embed form redirects through a response that
+   * forbids framing, which some browsers and in-app viewers refuse to show.
+   */
   embedUrl?: string;
   coordinates?: { lat: number; lng: number };
 }
@@ -92,7 +97,8 @@ export const venues: Record<VenueId, Venue> = {
     coordinates: { lat: 24.6141053, lng: 73.7204119 },
     mapsUrl:
       'https://www.google.com/maps/place/Hotel+Paradise+Bliss/@24.6141053,73.7204119,17z/data=!4m9!3m8!1s0x3967e52bcff10535:0xad806dbb2bee3455!5m2!4m1!1i2!8m2!3d24.6141053!4d73.7204119!16s%2Fg%2F11x5l9d7qs',
-    embedUrl: 'https://maps.google.com/maps?q=24.6141053,73.7204119&z=15&hl=en&output=embed',
+    embedUrl:
+      'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7254.4!2d73.7204119!3d24.6141053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3967e52bcff10535%3A0xad806dbb2bee3455!2sHotel%20Paradise%20Bliss!5e0!3m2!1sen!2sin!4v1765000000000!5m2!1sen!2sin',
   },
   yoisHotel: {
     id: 'yoisHotel',
