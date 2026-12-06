@@ -1,0 +1,554 @@
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  WEDDING CONFIGURATION — the single source of truth for the invitation.
+ *
+ *  Every name, date, time, venue and line of copy shown on the website (and in
+ *  the generated calendar files) comes from this file. Edit here; components
+ *  never hard-code wedding details.
+ *
+ *  This file must stay free of browser-only APIs (no `window`, no
+ *  `import.meta.env`, no `import.meta.glob`) because the build step also
+ *  imports it to generate the static .ics calendar files.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+/** IANA time zone used for every date and time on the site. */
+export const TIME_ZONE = 'Asia/Kolkata';
+
+/** India Standard Time is a fixed offset (India has no daylight saving). */
+export const IST_OFFSET = '+05:30';
+
+/* ─── The couple ─────────────────────────────────────────────────────────── */
+
+export const couple = {
+  groom: { firstName: 'Monil', lastName: 'Dhing', fullName: 'Monil Dhing' },
+  bride: { firstName: 'Steffi', lastName: 'Khatol', fullName: 'Steffi Khatol' },
+} as const;
+
+export type Partner = keyof typeof couple;
+
+/* ─── Families ───────────────────────────────────────────────────────────── */
+
+export interface FamilyRelation {
+  /** e.g. "Son of" */
+  label: string;
+  /** Each entry renders on its own line, joined by an ampersand. */
+  names: string[];
+}
+
+export interface FamilySide {
+  title: string;
+  person: string;
+  relations: FamilyRelation[];
+}
+
+export const families: { groom: FamilySide; bride: FamilySide } = {
+  groom: {
+    title: "The Groom's Family",
+    person: couple.groom.fullName,
+    relations: [
+      { label: 'Son of', names: ['Azad & Ajay Dhing'] },
+      { label: 'Grandson of', names: ['Late Tara Devi Dhing', 'Late Roshan Lal Dhing'] },
+      { label: 'Great-grandson of', names: ['Late Mohan Bai Ji', 'Late Chogga Lal Ji Dhing'] },
+    ],
+  },
+  bride: {
+    title: "The Bride's Family",
+    person: couple.bride.fullName,
+    relations: [
+      { label: 'Daughter of', names: ['Prabha & Sushil Khatol'] },
+      { label: 'Granddaughter of', names: ['Nila Devi Khatol', 'Shyam Lal Ji Khatol'] },
+    ],
+  },
+};
+
+/* ─── Venues ─────────────────────────────────────────────────────────────── */
+
+export type VenueId = 'paradiseBliss' | 'yoisHotel';
+
+export interface Venue {
+  id: VenueId;
+  name: string;
+  city: string;
+  region: string;
+  country: string;
+  /** One-line address used in calendar entries. */
+  address: string;
+  /** Opens Google Maps (browser or the Maps app on phones). */
+  mapsUrl: string;
+  /** Optional embeddable map (no API key required). */
+  embedUrl?: string;
+  coordinates?: { lat: number; lng: number };
+}
+
+export const venues: Record<VenueId, Venue> = {
+  paradiseBliss: {
+    id: 'paradiseBliss',
+    name: 'Paradise Bliss',
+    city: 'Udaipur',
+    region: 'Rajasthan',
+    country: 'India',
+    address: 'Paradise Bliss, Udaipur, Rajasthan, India',
+    coordinates: { lat: 24.6141053, lng: 73.7204119 },
+    mapsUrl:
+      'https://www.google.com/maps/place/Hotel+Paradise+Bliss/@24.6141053,73.7204119,17z/data=!4m9!3m8!1s0x3967e52bcff10535:0xad806dbb2bee3455!5m2!4m1!1i2!8m2!3d24.6141053!4d73.7204119!16s%2Fg%2F11x5l9d7qs',
+    embedUrl: 'https://maps.google.com/maps?q=24.6141053,73.7204119&z=15&hl=en&output=embed',
+  },
+  yoisHotel: {
+    id: 'yoisHotel',
+    name: 'Yois Hotel',
+    city: 'Udaipur',
+    region: 'Rajasthan',
+    country: 'India',
+    address: 'Yois Hotel, Udaipur, Rajasthan, India',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Yois%20Hotel%20Udaipur',
+  },
+};
+
+/* ─── Dates ──────────────────────────────────────────────────────────────── */
+
+export const wedding = {
+  datesLabel: '23 – 24 January 2027',
+  city: 'Udaipur',
+  region: 'Rajasthan',
+  mainVenueId: 'paradiseBliss' as VenueId,
+  /**
+   * Countdown target: 23 January 2027, 9:15 AM IST — the first celebration on
+   * both invitations (Vinayak Sthapana / Sava Haath Kaam & Tani Toran).
+   */
+  countdownTarget: `2027-01-23T09:15:00${IST_OFFSET}`,
+  /** After this moment the countdown shows the "thank you" message. */
+  celebrationsEnd: `2027-01-25T00:00:00${IST_OFFSET}`,
+};
+
+export interface CelebrationDay {
+  day: 1 | 2;
+  /** ISO date, YYYY-MM-DD (IST) */
+  date: string;
+  label: string;
+  subtitle: string;
+}
+
+export const celebrationDays: CelebrationDay[] = [
+  { day: 1, date: '2027-01-23', label: 'Day One', subtitle: 'A Day of Rituals & Revelry' },
+  { day: 2, date: '2027-01-24', label: 'Day Two', subtitle: 'The Wedding Day' },
+];
+
+/* ─── Events ─────────────────────────────────────────────────────────────── */
+
+/** Visual theme of an event card (colour accents live in styles/theme.css). */
+export type EventTheme = 'saffron' | 'kumkum' | 'carnival' | 'forest' | 'sindoor' | 'night' | 'royal';
+
+/** Built-in illustrated scene for an event (see components/art/EventArt.tsx). */
+export type EventArtKey = 'vinayak' | 'kalash' | 'carnival' | 'mayra' | 'tilak' | 'sangeet' | 'barat';
+
+/** Named caricature slots (see config/assets.ts). */
+export type CaricatureSlot = 'couple' | 'carnival' | 'mayra' | 'sangeet' | 'barat' | 'closing';
+
+export interface WeddingEvent {
+  /** Stable id — also the calendar file name and calendar UID. */
+  id: string;
+  title: string;
+  day: 1 | 2;
+  /** ISO date in IST, YYYY-MM-DD */
+  date: string;
+  /** 24-hour start time in IST, HH:MM. No end times are published. */
+  time: string;
+  description: string;
+  /** Where the event takes place. */
+  venueId: VenueId;
+  /** Where the event starts, when different from the venue (Barat). */
+  startVenueId?: VenueId;
+  theme: EventTheme;
+  art: EventArtKey;
+  caricature?: CaricatureSlot;
+  /** Make the card larger and more festive. */
+  grand?: boolean;
+}
+
+/**
+ * The GROOM'S invitation: his family's seven celebrations, in order.
+ * (The bride's list is `brideEvents` below; see `invitationSides`.)
+ * Assumption: every 23 January event is held at Paradise Bliss. If any event
+ * moves, change its `venueId` (add a new venue above if needed).
+ */
+export const events: WeddingEvent[] = [
+  {
+    id: 'vinayak-sthapana',
+    title: 'Vinayak Sthapana',
+    day: 1,
+    date: '2027-01-23',
+    time: '09:15',
+    description:
+      'Beginning our celebrations with the blessings of Lord Ganesha. Join us for the sacred Vinayak Sthapana ceremony.',
+    venueId: 'paradiseBliss',
+    theme: 'saffron',
+    art: 'vinayak',
+  },
+  {
+    id: 'kalash',
+    title: 'Kalash',
+    day: 1,
+    date: '2027-01-23',
+    time: '10:00',
+    description:
+      'A beautiful traditional celebration as the women of the family come together for the Kalash ceremony.',
+    venueId: 'paradiseBliss',
+    theme: 'kumkum',
+    art: 'kalash',
+  },
+  {
+    id: 'carnival',
+    title: 'Carnival',
+    day: 1,
+    date: '2027-01-23',
+    time: '11:15',
+    description:
+      'Let the fun begin! Join us for a day full of masti, laughter, delicious lunch, exciting games, fun stalls and unforgettable memories.',
+    venueId: 'paradiseBliss',
+    theme: 'carnival',
+    art: 'carnival',
+    caricature: 'carnival',
+  },
+  {
+    id: 'mayra',
+    title: 'Mayra',
+    day: 1,
+    date: '2027-01-23',
+    time: '15:15',
+    description:
+      'An auspicious family celebration. We warmly invite Mama and the entire maternal family to join us for this special Mayra ceremony.',
+    venueId: 'paradiseBliss',
+    theme: 'forest',
+    art: 'mayra',
+    caricature: 'mayra',
+  },
+  {
+    id: 'tilak',
+    title: 'Tilak',
+    day: 1,
+    date: '2027-01-23',
+    time: '18:15',
+    description:
+      'An evening of togetherness as both families come together to exchange blessings, meet, greet and celebrate the beautiful union.',
+    venueId: 'paradiseBliss',
+    theme: 'sindoor',
+    art: 'tilak',
+  },
+  {
+    id: 'sangeet-reception',
+    title: 'Sangeet & Reception',
+    day: 1,
+    date: '2027-01-23',
+    time: '19:00',
+    description:
+      'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner.',
+    venueId: 'paradiseBliss',
+    theme: 'night',
+    art: 'sangeet',
+    caricature: 'sangeet',
+    grand: true,
+  },
+  {
+    id: 'barat',
+    title: 'Barat',
+    day: 2,
+    date: '2027-01-24',
+    time: '10:15',
+    description:
+      "The big day is here! Join us as the groom's Barat begins its joyful journey from Yois Hotel, followed by the wedding ceremony, varmala and sacred pheras at Paradise Bliss.",
+    venueId: 'paradiseBliss',
+    startVenueId: 'yoisHotel',
+    theme: 'royal',
+    art: 'barat',
+    caricature: 'barat',
+    grand: true,
+  },
+];
+
+/**
+ * The BRIDE'S invitation: her family's seven celebrations, in order.
+ * Ids only need to be unique within this list (they name the calendar files
+ * in calendar/bride/). Assumption: every event is at Paradise Bliss.
+ */
+export const brideEvents: WeddingEvent[] = [
+  {
+    id: 'tani-toran',
+    title: 'Sava Haath Kaam / Tani Toran',
+    day: 1,
+    date: '2027-01-23',
+    time: '09:15',
+    description:
+      'Our celebrations begin on an auspicious note with the traditional Sava Haath Kaam and Tani Toran rituals, seeking blessings for the joyful days ahead.',
+    venueId: 'paradiseBliss',
+    theme: 'saffron',
+    art: 'vinayak',
+  },
+  {
+    id: 'carnival',
+    title: 'Carnival',
+    day: 1,
+    date: '2027-01-23',
+    time: '11:15',
+    description:
+      'Let the fun begin! Join us for a day full of masti, laughter, delicious lunch, exciting games, fun stalls and unforgettable memories.',
+    venueId: 'paradiseBliss',
+    theme: 'carnival',
+    art: 'carnival',
+    caricature: 'carnival',
+  },
+  {
+    id: 'battisi-mayra',
+    title: 'Battisi & Mayra',
+    day: 1,
+    date: '2027-01-23',
+    time: '15:15',
+    description:
+      'An auspicious family celebration. We warmly welcome Mama and the entire Nanihal as they join us with love and blessings for the Battisi & Mayra ceremonies.',
+    venueId: 'paradiseBliss',
+    theme: 'forest',
+    art: 'mayra',
+    caricature: 'mayra',
+  },
+  {
+    id: 'tika-pagepadni',
+    title: 'Tika & Pagepadni',
+    day: 1,
+    date: '2027-01-23',
+    time: '18:15',
+    description:
+      'An evening of togetherness as both families come together to exchange blessings, meet, greet and celebrate the beautiful union.',
+    venueId: 'paradiseBliss',
+    theme: 'sindoor',
+    art: 'tilak',
+  },
+  {
+    id: 'sangeet',
+    title: 'Sangeet',
+    day: 1,
+    date: '2027-01-23',
+    time: '19:15',
+    description:
+      'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner.',
+    venueId: 'paradiseBliss',
+    theme: 'night',
+    art: 'sangeet',
+    caricature: 'sangeet',
+    grand: true,
+  },
+  {
+    id: 'mama-chuda',
+    title: 'Jhol / Mama Chuda',
+    day: 2,
+    date: '2027-01-24',
+    time: '08:15',
+    description:
+      "A tender morning of tradition as the bride's Mama blesses her with her wedding chuda, surrounded by the love of the whole family.",
+    venueId: 'paradiseBliss',
+    theme: 'kumkum',
+    art: 'kalash',
+  },
+  {
+    id: 'barata-aagman',
+    title: 'Barata Aagman',
+    day: 2,
+    date: '2027-01-24',
+    time: '11:15',
+    description:
+      "The big day is here! Join us in welcoming the groom's Barat to Paradise Bliss, followed by the wedding ceremony, varmala and sacred pheras.",
+    venueId: 'paradiseBliss',
+    theme: 'royal',
+    art: 'barat',
+    caricature: 'barat',
+    grand: true,
+  },
+];
+
+/* ─── The two invitations: groom's and bride's ───────────────────────────── */
+
+/**
+ * The invitation comes in two versions. Both show the same couple, families
+ * and venue; each has its own celebrations and its own RSVP page.
+ *
+ *   groom → the site's address, e.g. https://…/          (sent by Monil's family)
+ *   bride → the same address + bride/, e.g. https://…/bride/ (sent by Steffi's family)
+ *
+ * The build writes a separate page for each (see vite.config.ts), so each
+ * link opens straight into the right version, with its own calendar files.
+ */
+export type InvitationSideId = 'groom' | 'bride';
+
+export interface RsvpContact {
+  name: string;
+  /** Indian mobile number as you'd like it shown, e.g. "99288 00354" (+91 is added for calling). */
+  phone: string;
+}
+
+export interface BlessingFamily {
+  /** e.g. "Khatol Family" */
+  name: string;
+  /** Shown under the name, e.g. "Nanihal" */
+  relation?: string;
+  /** Shown in brackets, e.g. "Bikaner, Jaipur" */
+  place?: string;
+}
+
+/** The RSVP page, set like the last page of a printed card. */
+export interface RsvpCard {
+  /** Shown under "R.S.V.P." */
+  names: string[];
+  /** Shown under "With love and blessings of" */
+  blessings: BlessingFamily[];
+  /** Shown under "For any queries", each with Call and WhatsApp buttons. */
+  contacts: RsvpContact[];
+}
+
+export interface InvitationSide {
+  id: InvitationSideId;
+  /** Written to the "Invited By" column of the RSVP sheet. */
+  label: string;
+  /** Where this version is served, relative to the site root ('' or 'bride/'); also its calendar sub-folder. */
+  path: '' | `${string}/`;
+  /** Whose name, photo and family come first throughout this invitation. */
+  order: readonly [Partner, Partner];
+  events: WeddingEvent[];
+  /** The RSVP page; null hides it until the details are ready. */
+  rsvpCard: RsvpCard | null;
+}
+
+export const invitationSides: Record<InvitationSideId, InvitationSide> = {
+  groom: {
+    id: 'groom',
+    label: "Groom's Family",
+    path: '',
+    order: ['groom', 'bride'],
+    events,
+    // The groom's RSVP page details are still to come; the section stays hidden until then.
+    rsvpCard: null,
+  },
+  bride: {
+    id: 'bride',
+    label: "Bride's Family",
+    path: 'bride/',
+    // The bride's family writes Steffi first everywhere on their invitation.
+    order: ['bride', 'groom'],
+    events: brideEvents,
+    rsvpCard: {
+      names: ['Ayushi Khatol'],
+      blessings: [
+        { name: 'Khatol Family', place: 'Bikaner, Jaipur' },
+        { name: 'Pugalia Family', relation: 'Nanihal', place: 'Shri Dungargarh' },
+      ],
+      contacts: [
+        { name: 'Sushil Khatol', phone: '99288 00354' },
+        { name: 'Paras Pugalia', phone: '98293 70473' },
+      ],
+    },
+  },
+};
+
+/** The couple's first names in a side's order: "Monil & Steffi", or "Steffi & Monil" on the bride's. */
+export const coupleNames = (side: Pick<InvitationSide, 'order'>) => side.order.map((partner) => couple[partner].firstName).join(' & ');
+
+/* ─── RSVP ───────────────────────────────────────────────────────────────── */
+
+export const rsvpSettings = {
+  /** Largest party size a guest can enter (including themselves). */
+  maxGuests: 10,
+  maxNameLength: 80,
+  maxMessageLength: 600,
+};
+
+/* ─── Copy ───────────────────────────────────────────────────────────────── */
+
+export const copy = {
+  invocation: 'Shri Ganeshaya Namah',
+  /** Shown in Devanagari above the transliteration. */
+  invocationDevanagari: '॥ श्री गणेशाय नमः ॥',
+
+  opening: {
+    lead: 'Together with our families',
+    invite: 'Invite you to celebrate their wedding',
+    cta: 'Tap to open invitation',
+  },
+
+  blessing: {
+    message:
+      'With the divine blessings of Lord Ganesha, we joyfully invite you to join us as we celebrate the beginning of a beautiful journey of love, togetherness and lifelong companionship.',
+  },
+
+  couple: {
+    eyebrow: 'The Bride & Groom',
+    heading: 'Two Hearts, One Beautiful Journey',
+  },
+
+  gallery: {
+    eyebrow: 'Moments',
+    heading: 'Our Story in Frames',
+    intro: 'A few glimpses from our journey so far.',
+    hint: 'Tap a photo to view it full screen',
+  },
+
+  families: {
+    eyebrow: 'With the Blessings of',
+    heading: 'Our Families',
+  },
+
+  countdown: {
+    eyebrow: '23 January 2027 · 9:15 AM IST',
+    heading: 'The Celebration Begins In',
+    duringHeading: 'The Celebrations Have Begun',
+    duringMessage: 'Our hearts are full. Thank you for being here with us in Udaipur as we celebrate together.',
+    afterHeading: 'Happily Ever After',
+    afterMessage:
+      'Thank you for your love, blessings and presence. You made our celebrations truly unforgettable.',
+  },
+
+  events: {
+    eyebrow: 'Join Us For',
+    heading: 'Wedding Celebrations',
+    intro: 'Two days of rituals, music, laughter and love, in the City of Lakes.',
+  },
+
+  venue: {
+    eyebrow: 'The Venue',
+    heading: 'Where We Celebrate Love',
+    baratLabel: 'Barat Departure',
+  },
+
+  saveTheDate: {
+    eyebrow: 'Save the Date',
+    heading: 'Mark Your Calendar',
+    text: 'Add every celebration to your phone or computer calendar with a single tap.',
+    allButton: 'Add All Events to Calendar',
+    hint: 'On iPhone, tap "Add All". On Android or a computer, open the downloaded file with your calendar app.',
+  },
+
+  rsvp: {
+    eyebrow: 'RSVP',
+    heading: 'We Would Love to Celebrate With You',
+    text: 'Your presence will make our celebration even more special. Please let us know if you can join us.',
+    successAccept: 'Your RSVP has been received. We cannot wait to celebrate with you in Udaipur!',
+    successDecline: 'We will miss you dearly. Thank you for your love and blessings — you will be in our hearts.',
+  },
+
+  /** The RSVP page (names, family blessings and contacts) — details in `invitationSides`. */
+  rsvpCard: {
+    heading: 'R.S.V.P.',
+    blessings: 'With love and blessings of',
+    contacts: 'For any queries, please reach out to',
+  },
+
+  closing: {
+    eyebrow: 'Thank You',
+    signoff: 'With Love,',
+    message:
+      'Your love, blessings and presence mean the world to us. We cannot wait to celebrate these beautiful moments with you and create memories that will last a lifetime.',
+  },
+
+  /** `names` is the couple in the invitation's order, e.g. "Steffi & Monil" on the bride's. */
+  share: {
+    title: (names: string) => `${names} · Wedding Invitation`,
+    text: (names: string) => `You are warmly invited to celebrate the wedding of ${names} on 23 – 24 January 2027 in Udaipur.`,
+  },
+};

@@ -1,0 +1,561 @@
+@import 'tailwindcss';
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN TOKENS — Royal Rajasthani × Modern Luxury
+   ═══════════════════════════════════════════════════════════════════════════ */
+@theme {
+  /* Palette */
+  --color-ivory: #f8f1e5;
+  --color-cream: #f2e7d5;
+  --color-parchment: #ead9bd;
+  --color-champagne: #d8bd91;
+  --color-gold: #a77b42;
+  --color-gold-deep: #8b6535; /* gold for small text — 4.6:1 on ivory */
+  --color-maroon: #641f32;
+  --color-maroon-deep: #4a1626;
+  --color-forest: #263a32;
+  --color-forest-deep: #1b2a24;
+  --color-brown: #78634d;
+  --color-ink: #3d2b1f; /* primary text: deep brown */
+
+  /* Event accents */
+  --color-saffron: #c47a1c;
+  --color-marigold: #e39b2d;
+  --color-kumkum: #9e2a3a;
+  --color-sindoor: #a3402e;
+  --color-rani: #b8336a;
+  --color-teal: #2e7d74;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-cinzel: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-script: 'Great Vibes', 'Snell Roundhand', cursive;
+  --font-devanagari: 'Tiro Devanagari Hindi', 'Kohinoor Devanagari', 'Noto Serif Devanagari', serif;
+
+  /* Motion */
+  --ease-royal: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+
+  /* Phone layout on every screen. The invitation is always laid out as on a
+     phone and shown as a phone-width column (.app-frame) on wider screens, so
+     the wider sm/md/lg layouts are switched off. Delete this line, the
+     .app-frame styles and the wide-screen backdrop below to bring them back. */
+  --breakpoint-*: initial;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  @supports (overflow-x: clip) {
+    html {
+      overflow-x: clip;
+    }
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+    background-color: var(--color-ivory);
+    background-image: var(--paper-texture);
+    background-size: 220px 220px;
+  }
+
+  :root {
+    /* Width of the invitation column on screens wider than a phone. */
+    --app-width: 30rem;
+    /* 1% of the column's width: equal to 1vw on phones, capped on wider
+       screens so text sized with it stays at phone proportions. */
+    --vw: min(1vw, var(--app-width) / 100);
+
+    /* Fine paper grain (static, generated once by the browser). */
+    --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .47 0 0 0 0 .39 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-champagne) 70%, transparent);
+    color: var(--color-maroon-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  [id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* Wide screens: a deep maroon backdrop around the phone-width column.
+     (Keep 30rem in step with --app-width; media queries can't read it.) */
+  @media (min-width: 30.0625rem) {
+    html {
+      background-color: var(--color-maroon-deep);
+      background-image:
+        radial-gradient(ellipse 70% 55% at 50% 0%, rgb(167 123 66 / 0.22), transparent 70%),
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgb(27 42 36 / 0.45), transparent 70%),
+        radial-gradient(circle, rgb(216 189 145 / 0.13) 1.1px, transparent 1.6px);
+      background-size:
+        100% 100%,
+        100% 100%,
+        24px 24px;
+      background-attachment: fixed;
+      scrollbar-color: var(--color-gold) var(--color-maroon-deep);
+    }
+    body {
+      background: none;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPONENT CLASSES
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* The phone-width column that holds the whole invitation. */
+  .app-frame {
+    position: relative;
+    width: 100%;
+    max-width: var(--app-width);
+    min-height: 100svh;
+    margin-inline: auto;
+    background-color: var(--color-ivory);
+    background-image: var(--paper-texture);
+    background-size: 220px 220px;
+    box-shadow:
+      0 0 0 1px rgb(216 189 145 / 0.35),
+      0 0 90px -10px rgb(0 0 0 / 0.6);
+    overflow-x: hidden;
+  }
+  @supports (overflow-x: clip) {
+    .app-frame {
+      overflow-x: clip;
+    }
+  }
+
+  .section {
+    position: relative;
+    padding: 4.5rem 1.25rem;
+  }
+
+  .eyebrow {
+    font-family: var(--font-cinzel);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-gold-deep);
+  }
+
+  .heading-display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.005em;
+    color: var(--color-maroon);
+    font-size: clamp(2.25rem, 7.4 * var(--vw), 3.6rem);
+    text-wrap: balance;
+  }
+
+  .text-gold-foil {
+    background-image: linear-gradient(
+      100deg,
+      #8b6535 0%,
+      #a77b42 22%,
+      #cfae74 40%,
+      #e9d3a6 50%,
+      #cfae74 60%,
+      #a77b42 78%,
+      #8b6535 100%
+    );
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .shimmer {
+    animation: shimmer 7s var(--ease-silk) 1.2s infinite;
+  }
+
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-champagne), transparent);
+  }
+
+  /* Buttons */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 0.3s var(--ease-royal),
+      color 0.3s var(--ease-royal),
+      border-color 0.3s var(--ease-royal),
+      box-shadow 0.3s var(--ease-royal),
+      transform 0.2s var(--ease-royal);
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+  .btn-primary {
+    background: var(--color-maroon);
+    color: var(--color-ivory);
+    border: 1px solid color-mix(in srgb, var(--color-champagne) 45%, transparent);
+    box-shadow:
+      0 10px 24px -12px rgb(74 22 38 / 0.65),
+      inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-maroon-deep);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #e6cfa2 0%, var(--color-champagne) 45%, #c49c62 100%);
+    color: var(--color-maroon-deep);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+    box-shadow:
+      0 10px 24px -14px rgb(139 101 53 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.45);
+  }
+  .btn-gold:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ecd8b0 0%, #dfc79e 45%, #cba56c 100%);
+  }
+  .btn-outline {
+    background: color-mix(in srgb, var(--color-ivory) 70%, transparent);
+    color: var(--color-gold-deep);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-cream);
+    color: var(--color-maroon);
+  }
+  .btn-ghost-light {
+    color: var(--color-ivory);
+    border: 1px solid color-mix(in srgb, var(--color-champagne) 55%, transparent);
+    background: rgb(255 255 255 / 0.04);
+  }
+  .btn-ghost-light:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  /* Gold frame for photographs */
+  .gold-frame {
+    position: relative;
+    padding: 7px;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 70%, transparent);
+    background: color-mix(in srgb, var(--color-ivory) 92%, transparent);
+    box-shadow: 0 24px 48px -28px rgb(61 43 31 / 0.45);
+  }
+  .gold-frame::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid color-mix(in srgb, var(--color-champagne) 70%, transparent);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Scalloped edge (Rajasthani arch border) for dark bands */
+  .scallop-top,
+  .scallop-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background-size: 28px 14px;
+    background-repeat: repeat-x;
+    pointer-events: none;
+  }
+  .scallop-top {
+    top: -13px;
+    background-image: radial-gradient(circle at 50% 100%, var(--scallop-color) 13px, transparent 13.5px);
+  }
+  .scallop-bottom {
+    bottom: -13px;
+    background-image: radial-gradient(circle at 50% 0, var(--scallop-color) 13px, transparent 13.5px);
+  }
+
+  /* Form controls */
+  .field-label {
+    display: block;
+    font-family: var(--font-cinzel);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-gold-deep);
+    margin-bottom: 0.6rem;
+  }
+  .field-input {
+    width: 100%;
+    min-height: 3.1rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--color-champagne) 90%, transparent);
+    background: color-mix(in srgb, #fffdf8 85%, transparent);
+    padding: 0.8rem 1rem;
+    font-size: 1rem; /* ≥16px prevents iOS zoom */
+    color: var(--color-ink);
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s,
+      background-color 0.25s;
+  }
+  .field-input::placeholder {
+    color: color-mix(in srgb, var(--color-brown) 65%, transparent);
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    background: #fffdf8;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-champagne) 35%, transparent);
+  }
+  .field-input[aria-invalid='true'] {
+    border-color: #b0413e;
+  }
+  .field-error {
+    margin-top: 0.45rem;
+    font-size: 0.82rem;
+    color: #9b2f2c;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EVENT THEMES — accent colours per celebration
+   ═══════════════════════════════════════════════════════════════════════════ */
+.theme-saffron {
+  --accent: #b36a14;
+  --accent-ink: #8a4f0c;
+  --accent-soft: #f7e7c9;
+  --accent-wash: #fbf1de;
+}
+.theme-kumkum {
+  --accent: #9e2a3a;
+  --accent-ink: #7f1f2f;
+  --accent-soft: #f3dcd8;
+  --accent-wash: #faece8;
+}
+.theme-carnival {
+  --accent: #b8336a;
+  --accent-ink: #962657;
+  --accent-soft: #fbe3d8;
+  --accent-wash: #fdf0e6;
+}
+.theme-forest {
+  --accent: #2f5a45;
+  --accent-ink: #263a32;
+  --accent-soft: #e1e8da;
+  --accent-wash: #eff2e8;
+}
+.theme-sindoor {
+  --accent: #a3402e;
+  --accent-ink: #84301f;
+  --accent-soft: #f5ddd1;
+  --accent-wash: #fbede5;
+}
+.theme-night {
+  --accent: #e0c48f;
+  --accent-ink: #e9d3a6;
+  --accent-soft: #3a1b2a;
+  --accent-wash: #2a1420;
+}
+.theme-royal {
+  --accent: #641f32;
+  --accent-ink: #641f32;
+  --accent-soft: #f1dfd2;
+  --accent-wash: #f8ece2;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   AMBIENT ANIMATIONS (CSS only: transform/opacity → GPU composited)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.petal-layer[data-paused='true'] *,
+.particle-layer[data-paused='true'] * {
+  animation-play-state: paused !important;
+}
+
+.petal {
+  position: absolute;
+  top: -8%;
+  will-change: transform;
+  animation: petal-fall var(--dur, 14s) linear var(--delay, 0s) infinite;
+}
+.petal > span {
+  display: block;
+  animation: petal-sway var(--sway-dur, 4.5s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.petal svg {
+  display: block;
+  animation: petal-spin var(--spin-dur, 7s) linear infinite;
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--alpha, 0.8);
+  }
+  88% {
+    opacity: var(--alpha, 0.8);
+  }
+  100% {
+    transform: translate3d(var(--drift, 30px), 112vh, 0);
+    opacity: 0;
+  }
+}
+@keyframes petal-sway {
+  from {
+    transform: translateX(-18px);
+  }
+  to {
+    transform: translateX(18px);
+  }
+}
+@keyframes petal-spin {
+  from {
+    transform: rotate(0deg) rotateX(0deg);
+  }
+  to {
+    transform: rotate(360deg) rotateX(360deg);
+  }
+}
+
+.particle {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff6df 0%, #e9d3a6 40%, rgb(216 189 145 / 0) 70%);
+  animation: particle-rise var(--dur, 9s) ease-in-out var(--delay, 0s) infinite;
+  opacity: 0;
+}
+@keyframes particle-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(var(--drift, 10px), -160px, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  25% {
+    transform: scale(0.94, 1.06) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.04, 0.96) rotate(1.5deg);
+  }
+  75% {
+    transform: scale(0.97, 1.04) rotate(-1deg);
+  }
+}
+
+.bulb {
+  animation: twinkle var(--dur, 2.8s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.music-bar {
+  transform-origin: 50% 100%;
+  animation: music-bar 1s ease-in-out infinite alternate;
+}
+@keyframes music-bar {
+  0% {
+    transform: scaleY(0.3);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY — honour reduced-motion preferences
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .petal,
+  .particle,
+  .shimmer,
+  .flame,
+  .bulb,
+  .music-bar {
+    animation: none !important;
+  }
+  .particle {
+    opacity: 0.6;
+  }
+}

@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { brideEvents, events } from '../config/wedding';
+import { ALL_EVENTS_FILE, buildCalendar, calendarFiles, escapeText, foldLine, googleCalendarUrl } from './calendar';
+
+const STAMP = new Date('2026-12-01T00:00:00Z');
+const unfold = (ics: string) => ics.replace(/\r\n /g, '');
+
+describe('iCalendar output', () => {
+  const ics = buildCalendar(events, { dtstamp: STAMP, siteUrl: 'https://example.com' });
+  const lines = ics.split('\r\n');
+
+  it('uses CRLF line endings and ends with a newline', () => {
+    expect(ics.endsWith('\r\n')).toBe(true);
+    expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+  });
+
+  it('keeps every physical line within 75 octets', () => {
+    for (const line of lines) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+  });
+
+  it('is a single VCALENDAR with a VTIMEZONE and seven events', () => {
+    expect(lines[0]).toBe('BEGIN:VCALENDAR');
+    expect(lines.filter((l) => l === 'BEGIN:VEVENT')).toHaveLength(7);
+    expect(lines.filter((l) => l === 'END:VEVENT')).toHaveLength(7);
+    expect(ics).toContain('BEGIN:VTIMEZONE\r\nTZID:Asia/Kolkata');
+    expect(lines.at(-2)).toBe('END:VCALENDAR');
+  });
+
+  it('publishes the exact start times in Asia/Kolkata and no invented end times', () => {
+    const starts = lines.filter((l) => l.startsWith('DTSTART;'));
+    expect(starts).toEqual([
+      'DTSTART;TZID=Asia/Kolkata:20270123T091500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T100000',
+      'DTSTART;TZID=Asia/Kolkata:20270123T111500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T151500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T181500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T190000',
+      'DTSTART;TZID=Asia/Kolkata:20270124T101500',
+    ]);
+    expect(ics).not.toMatch(/^DTEND/m);
+    expect(ics).not.toMatch(/^DURATION/m);
+  });
+
+  it('gives every event a unique UID', () => {
+    const uids = lines.filter((l) => l.startsWith('UID:'));
+    expect(new Set(uids).size).toBe(7);
+  });
+
+  it('uses Paradise Bliss for venue events and Yois Hotel as the Barat start', () => {
+    const text = unfold(ics);
+    const barat = text.slice(text.indexOf('UID:barat'));
+    expect(barat).toContain('LOCATION:Yois Hotel\\, Udaipur\\, Rajasthan\\, India');
+    expect(barat).toContain('Ceremony venue: Paradise Bliss\\, Udaipur');
+    const vinayak = text.slice(text.indexOf('UID:vinayak'), text.indexOf('UID:kalash'));
+    expect(vinayak).toContain('LOCATION:Paradise Bliss\\, Udaipur\\, Rajasthan\\, India');
+    expect(vinayak).toContain('GEO:24.6141053;73.7204119');
+  });
+
+  it('writes, for each invitation, one file for all its events plus one per event', () => {
+    const files = calendarFiles({ dtstamp: STAMP });
+    const names = files.map((file) => file.fileName);
+    expect(names[0]).toBe(ALL_EVENTS_FILE);
+    expect(names).toContain(`bride/${ALL_EVENTS_FILE}`);
+    expect(names).toContain('bride/sangeet.ics');
+    expect(files).toHaveLength(events.length + 1 + brideEvents.length + 1);
+    expect(new Set(names).size).toBe(names.length);
+    for (const file of files.filter((f) => !f.fileName.endsWith(ALL_EVENTS_FILE))) {
+      expect(file.content.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    }
+  });
+});
+
+describe("the bride's invitation calendar", () => {
+  const files = calendarFiles({ dtstamp: STAMP, siteUrl: 'https://example.com' });
+  const groom = unfold(files.find((f) => f.fileName === ALL_EVENTS_FILE)!.content);
+  const bride = unfold(files.find((f) => f.fileName === `bride/${ALL_EVENTS_FILE}`)!.content);
+
+  it("publishes the bride's seven celebrations at their start times", () => {
+    expect(bride.split('\r\n').filter((l) => l.startsWith('DTSTART;'))).toEqual([
+      'DTSTART;TZID=Asia/Kolkata:20270123T091500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T111500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T151500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T181500',
+      'DTSTART;TZID=Asia/Kolkata:20270123T191500',
+      'DTSTART;TZID=Asia/Kolkata:20270124T081500',
+      'DTSTART;TZID=Asia/Kolkata:20270124T111500',
+    ]);
+    expect(bride).toContain('SUMMARY:Barata Aagman');
+  });
+
+  it("never shares a UID with the groom's calendar", () => {
+    const uids = (ics: string) => ics.split('\r\n').filter((l) => l.startsWith('UID:'));
+    for (const uid of uids(bride)) expect(uid).toMatch(/^UID:bride-/);
+    expect(uids(groom).filter((uid) => uids(bride).includes(uid))).toEqual([]);
+  });
+
+  it("links back to the bride's page and stays at Paradise Bliss", () => {
+    expect(bride).toContain('URL:https://example.com/bride/');
+    expect(groom).toContain('URL:https://example.com/\r\n');
+    expect(bride).not.toContain('Yois Hotel');
+  });
+
+  it("names Steffi first on the bride's calendar and Monil first on the groom's", () => {
+    expect(bride).toContain("X-WR-CALNAME:Steffi & Monil's Wedding");
+    expect(bride).toContain("SUMMARY:Barata Aagman · Steffi & Monil's Wedding");
+    // (PRODID is the file's internal maker id, never shown to guests.)
+    expect(bride.replace(/^PRODID:.*$/m, '')).not.toContain('Monil & Steffi');
+    expect(groom).toContain("X-WR-CALNAME:Monil & Steffi's Wedding");
+    expect(groom).not.toContain('Steffi & Monil');
+    const google = new URL(googleCalendarUrl(brideEvents[0], undefined, 'bride'));
+    expect(google.searchParams.get('text')).toContain('Steffi & Monil');
+  });
+});
+
+describe('helpers', () => {
+  it('escapes TEXT values', () => {
+    expect(escapeText('a, b; c\\d\ne')).toBe('a\\, b\\; c\\\\d\\ne');
+  });
+
+  it('folds long lines without splitting multi-byte characters', () => {
+    const line = `SUMMARY:${'Sangeet · Monil & Steffi — '.repeat(6)}`;
+    const folded = foldLine(line);
+    expect(unfold(folded)).toBe(line);
+    for (const part of folded.split('\r\n')) expect(new TextEncoder().encode(part).length).toBeLessThanOrEqual(75);
+  });
+
+  it('builds a Google Calendar link in UTC with the same start and end', () => {
+    const url = new URL(googleCalendarUrl(events[0]));
+    expect(url.searchParams.get('dates')).toBe('20270123T034500Z/20270123T034500Z');
+    expect(url.searchParams.get('ctz')).toBe('Asia/Kolkata');
+    expect(url.searchParams.get('text')).toContain('Vinayak Sthapana');
+  });
+});

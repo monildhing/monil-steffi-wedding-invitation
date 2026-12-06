@@ -1,0 +1,67 @@
+import { CalendarHeart } from 'lucide-react';
+import { activeSide } from '../config/side';
+import { celebrationDays, copy } from '../config/wedding';
+import { eventStart, formatLongDate, formatTime, istDate } from '../lib/time';
+import { ALL_EVENTS_FILE } from '../services/calendar';
+import { calendarFileUrl } from './AddToCalendar';
+import { CornerFrame, Mandala } from './art/Ornaments';
+import { Reveal } from './ui/Reveal';
+import { SectionHeading } from './ui/SectionHeading';
+
+/** Section 7 — Save the Date: the full schedule as calendar files. */
+export function CalendarIntegration() {
+  return (
+    <section
+      id="save-the-date"
+      aria-labelledby="save-title"
+      className="section relative mt-6 bg-maroon text-ivory"
+      style={{ ['--scallop-color' as string]: 'var(--color-maroon)' }}
+    >
+      <span aria-hidden="true" className="scallop-top" />
+      <span aria-hidden="true" className="scallop-bottom" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Mandala color="#D8BD91" className="absolute top-1/2 left-1/2 w-[min(170*var(--vw),1100px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(216,189,145,.16),transparent_60%)]" />
+      </div>
+      <CornerFrame color="#D8BD91" className="w-16 opacity-70 sm:w-28" />
+
+      <div className="relative">
+        <SectionHeading id="save-title" light eyebrow={copy.saveTheDate.eyebrow} title={copy.saveTheDate.heading}>
+          {copy.saveTheDate.text}
+        </SectionHeading>
+
+        <Reveal delay={0.1} className="mt-9 flex justify-center">
+          <a href={calendarFileUrl(ALL_EVENTS_FILE)} className="btn btn-gold px-7 sm:px-9">
+            <CalendarHeart className="size-4" aria-hidden="true" />
+            {copy.saveTheDate.allButton}
+          </a>
+        </Reveal>
+
+        <div className="mx-auto mt-14 grid max-w-4xl gap-6 md:grid-cols-2 md:gap-8">
+          {celebrationDays.map((day, i) => (
+            <Reveal key={day.day} delay={i * 0.1}>
+              <div className="h-full rounded-[24px] border border-champagne/30 bg-white/[0.04] p-5 sm:p-7">
+                <p className="font-cinzel text-[0.66rem] font-semibold tracking-[0.32em] text-champagne uppercase">{day.label}</p>
+                <p className="mt-1 font-display text-2xl text-ivory">{formatLongDate(istDate(day.date))}</p>
+                <ul className="mt-4 divide-y divide-champagne/20">
+                  {activeSide.events
+                    .filter((event) => event.day === day.day)
+                    .map((event) => (
+                      <li key={event.id} className="py-3.5">
+                        <p className="font-cinzel text-[0.68rem] tracking-[0.18em] text-champagne">{formatTime(eventStart(event))}</p>
+                        <p className="font-display text-[1.35rem] leading-tight text-ivory">{event.title}</p>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={0.2}>
+          <p className="mx-auto mt-8 max-w-xl text-center text-xs leading-relaxed text-cream/75 sm:text-sm">{copy.saveTheDate.hint}</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
