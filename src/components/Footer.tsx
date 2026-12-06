@@ -1,6 +1,6 @@
 import { m } from 'framer-motion';
 import { photos } from '../config/assets';
-import { activeCoupleNames } from '../config/side';
+import { activeCoupleNames, activeSide } from '../config/side';
 import { copy, venues, wedding } from '../config/wedding';
 import { Monogram } from './art/Monogram';
 import { CornerFrame, Divider } from './art/Ornaments';
@@ -9,9 +9,14 @@ import { Caricature } from './ui/Caricature';
 import { PhotoFrame } from './ui/PhotoFrame';
 import { EASE_ROYAL, Reveal } from './ui/Reveal';
 
-/** Section 9 — the closing "With Love" thank-you and the page footer. */
+/**
+ * Section 9 — the closing "With Love" thank-you and the page footer.
+ * On an invitation with `familiesSignoff` (the bride's), both families' photo
+ * comes last, after the couple's sign-off.
+ */
 export function Footer() {
   const venue = venues[wedding.mainVenueId];
+  const families = activeSide.familiesSignoff;
   return (
     <footer id="thank-you" aria-labelledby="thanks-title" className="relative overflow-hidden bg-forest text-ivory">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(216,189,145,.18),transparent_60%),radial-gradient(ellipse_at_50%_100%,rgba(100,31,50,.45),transparent_60%)]" />
@@ -54,6 +59,19 @@ export function Footer() {
           <Divider color="#D8BD91" className="mx-auto mt-4 h-6 w-44" />
           <p className="mx-auto mt-6 max-w-xl font-display text-[clamp(1.2rem,4.4*var(--vw),1.5rem)] leading-relaxed text-ivory/90 italic">{copy.closing.message}</p>
         </Reveal>
+
+        {families && (
+          <div className="mx-auto mt-16 max-w-md">
+            <Reveal>
+              {/* Uncropped: a 3 : 2 frame for a 3 : 2 photo, and no parallax zoom, so nobody at the edges is cut off. */}
+              <PhotoFrame asset={photos.families} className="aspect-[3/2] w-full !bg-forest" />
+            </Reveal>
+            <Reveal delay={0.1}>
+              <p className="mt-7 font-display text-xl text-cream/90 italic sm:text-2xl">{copy.closing.signoff}</p>
+              <p className="mt-1 font-display text-[clamp(1.75rem,7.4*var(--vw),2.4rem)] leading-tight font-medium text-champagne">{families}</p>
+            </Reveal>
+          </div>
+        )}
 
         <div className="mt-20 border-t border-champagne/20 pt-8">
           <p className="font-cinzel text-[0.68rem] tracking-[0.32em] text-champagne/80 uppercase">

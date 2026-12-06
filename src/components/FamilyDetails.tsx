@@ -22,6 +22,8 @@ export function FamilyDetails() {
 }
 
 function FamilyCard({ side }: { side: FamilySide }) {
+  // `relations` are written parents first; the groom's invitation lists the elders first.
+  const relations = activeSide.familyOrder === 'eldersFirst' ? [...side.relations].reverse() : side.relations;
   return (
     <article className="relative flex h-full flex-col items-center rounded-t-[160px] rounded-b-[22px] border border-gold/45 bg-[#fffaf1]/80 px-6 pt-14 pb-10 text-center shadow-[0_30px_60px_-40px_rgba(61,43,31,.5)] sm:px-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-[6px] rounded-t-[154px] rounded-b-[17px] border border-champagne/60" />
@@ -30,7 +32,7 @@ function FamilyCard({ side }: { side: FamilySide }) {
       <p className="mt-3 font-display text-[clamp(1.9rem,7*var(--vw),2.4rem)] leading-tight font-medium text-maroon">{side.person}</p>
       <div className="hairline mx-auto mt-5 w-24" />
       <dl className="mt-2 flex flex-1 flex-col justify-center gap-5">
-        {side.relations.map((relation) => (
+        {relations.map((relation) => (
           <div key={relation.label} className="pt-4">
             <dt className="font-display text-base text-gold-deep italic sm:text-lg">{relation.label}</dt>
             <dd className="mt-1 font-display text-[1.28rem] leading-snug text-ink sm:text-[1.4rem]">

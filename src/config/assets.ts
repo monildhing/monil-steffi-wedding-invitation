@@ -38,6 +38,15 @@ export const photos = {
   couple: { src: 'images/couple/couple.webp', alt: 'Monil and Steffi smiling at each other under white marble arches', focus: '50% 30%' },
   /** Portrait (≈ 4:5), shown in the closing "With Love" section. */
   closing: { src: 'images/couple/couple-closing.webp', alt: 'Monil and Steffi framed by carved palace arches', focus: '50% 58%' },
+  /**
+   * Landscape (3:2), both families together, at the very end of the
+   * invitations that set `familiesSignoff` in config/wedding.ts (the bride's).
+   * Shown uncropped.
+   */
+  families: {
+    src: 'images/family/families.webp',
+    alt: 'Monil and Steffi at their engagement with the Khatol and Dhing families',
+  },
   /** Landscape (≈ 16:10), the venue. */
   venue: { src: 'images/events/venue.webp', alt: 'Hotel Paradise Bliss, Udaipur, lit up at dusk', focus: '54% 50%' },
 } satisfies Record<string, ImageAsset>;
@@ -82,8 +91,8 @@ export interface VideoAsset {
 
 /**
  * A short clip that takes the place of an event's artwork, keyed by event id
- * (see config/wedding.ts). It plays silently on a loop while in view; guests
- * can tap for sound. Make the file with `npm run optimize-video` — it shrinks
+ * (see config/wedding.ts). It plays silently on a loop while in view, with no
+ * sound button. Make the file with `npm run optimize-video` — it shrinks
  * a camera clip to a few MB. The artwork stays until the file exists.
  */
 const sangeetVideo: VideoAsset = {
@@ -120,21 +129,43 @@ export const caricatures: Record<CaricatureSlot, ImageAsset> = {
 /**
  * The site ships with hand-drawn SVG artwork. To use commissioned
  * illustrations instead, add the file and set `src` (keep `null` to use the
- * built-in art).
+ * built-in art). A photograph works too: give it `fit: 'cover'` and a `focus`.
+ * A list of two photographs shows them side by side; two portrait (2 : 3)
+ * photos fill the 4 : 3 frame without cropping.
  */
 export const artwork: {
   ganesha: ImageAsset;
-  events: Record<EventArtKey, ImageAsset>;
+  events: Record<EventArtKey, ImageAsset | ImageAsset[]>;
 } = {
   ganesha: { src: 'images/decorations/ganesha.png', alt: 'Lord Ganesha', fit: 'contain' },
   events: {
     vinayak: { src: 'images/events/vinayak-sthapana.png', alt: 'Vinayak Sthapana illustration', fit: 'contain' },
     kalash: { src: 'images/events/kalash.png', alt: 'Kalash ceremony illustration', fit: 'contain' },
-    carnival: { src: 'images/events/carnival.png', alt: 'Carnival illustration', fit: 'contain' },
+    /** A photograph: `fit: 'cover'` fills the frame, and the caricature steps aside. */
+    carnival: {
+      src: 'images/events/carnival.webp',
+      alt: 'Monil and Steffi sitting back to back on a picnic blanket in a golden grass meadow',
+      fit: 'cover',
+      focus: '52% 60%',
+    },
     mayra: { src: 'images/events/mayra.png', alt: 'Mayra ceremony illustration', fit: 'contain' },
     tilak: { src: 'images/events/tilak.png', alt: 'Tilak ceremony illustration', fit: 'contain' },
     sangeet: { src: 'images/events/sangeet.png', alt: 'Sangeet and reception illustration', fit: 'contain' },
-    barat: { src: 'images/events/barat.png', alt: 'Barat procession illustration', fit: 'contain' },
+    /** Two portrait photographs, side by side (both invitations' Barat cards). */
+    barat: [
+      {
+        src: 'images/events/barat-hands.webp',
+        alt: 'Monil and Steffi side by side, her hennaed hand resting on his arm and on his hand',
+        fit: 'cover',
+        focus: '50% 55%',
+      },
+      {
+        src: 'images/events/barat-rings.webp',
+        alt: 'Monil and Steffi smiling and showing their rings beside a white cake',
+        fit: 'cover',
+        focus: '50% 30%',
+      },
+    ],
   },
 };
 

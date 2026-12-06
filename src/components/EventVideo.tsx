@@ -1,7 +1,6 @@
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
-import { Play, Volume2, VolumeX } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useMusic } from '../context/MusicContext';
 
 interface EventVideoProps {
   src: string;
@@ -20,18 +19,15 @@ const saveData = () =>
 
 /**
  * A short clip that plays silently on a loop while it is on screen, like a
- * moving photograph, with a button for sound. Nothing downloads until the
- * guest scrolls to it. With reduced motion or Data Saver on, it waits for a
- * tap instead. While its sound is on, the background music pauses, and it
- * resumes afterwards.
+ * moving photograph; it has no sound, so the background music plays on.
+ * Nothing downloads until the guest scrolls to it. With reduced motion or
+ * Data Saver on, it waits for a tap instead.
  */
 export function EventVideo({ src, poster, label, onError, children }: EventVideoProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
   const [autoplay] = useState(() => !saveData());
-  const music = useMusic();
-  const musicRef = useRef(music);
 
   const [near, setNear] = useState(false); // attach the file once the guest scrolls close
   const [inView, setInView] = useState(false);
@@ -41,12 +37,7 @@ export function EventVideo({ src, poster, label, onError, children }: EventVideo
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [buffering, setBuffering] = useState(false);
-  const [muted, setMuted] = useState(true);
   const shouldAutoplay = autoplay && !reduce;
-
-  useEffect(() => {
-    musicRef.current = music;
-  }, [music]);
 
   useEffect(() => {
     const el = wrap.current;
@@ -73,10 +64,10 @@ export function EventVideo({ src, poster, label, onError, children }: EventVideo
   }, []);
 
   // React doesn't reliably sync the `muted` attribute, and phones only allow
-  // silent autoplay, so keep the element's property in step by hand.
+  // silent autoplay, so set the element's property by hand.
   useEffect(() => {
-    if (video.current) video.current.muted = muted;
-  }, [muted]);
+    if (video.current) video.current.muted = true;
+  }, []);
 
   // Play while on screen (unless the guest paused it); pause when scrolled away.
   useEffect(() => {
@@ -91,26 +82,6 @@ export function EventVideo({ src, poster, label, onError, children }: EventVideo
       el.pause();
     }
   }, [near, inView, pageVisible, userPaused, shouldAutoplay, started, ready]);
-
-  // Pause the background music while the clip's own sound is playing.
-  const audible = playing && !muted;
-  const pausedMusic = useRef(false);
-  useEffect(() => {
-    const current = musicRef.current;
-    if (audible && current.playing) {
-      pausedMusic.current = true;
-      current.togglePlay();
-    } else if (!audible && pausedMusic.current) {
-      pausedMusic.current = false;
-      if (!current.playing) current.togglePlay();
-    }
-  }, [audible]);
-  useEffect(
-    () => () => {
-      if (pausedMusic.current && !musicRef.current.playing) musicRef.current.togglePlay();
-    },
-    [],
-  );
 
   const start = () => {
     const el = video.current;
@@ -129,16 +100,6 @@ export function EventVideo({ src, poster, label, onError, children }: EventVideo
       video.current?.pause();
     }
   };
-
-  const toggleSound = () => {
-    const next = !muted;
-    setMuted(next);
-    if (video.current) video.current.muted = next;
-    if (!next && video.current?.paused) start();
-  };
-
-  const control =
-    'flex items-center justify-center rounded-full border border-champagne/50 bg-[#1a0c12]/60 text-ivory backdrop-blur-md transition hover:bg-[#1a0c12]/80';
 
   return (
     <div ref={wrap} className="absolute inset-0 overflow-hidden bg-[#2a1420]">
@@ -175,7 +136,7 @@ export function EventVideo({ src, poster, label, onError, children }: EventVideo
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className={`${control} absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 shadow-[0_10px_30px_-10px_rgba(0,0,0,.7)]`}
+              className="absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-champagne/50 bg-[#1a0c12]/60 text-ivory shadow-[0_10px_30px_-10px_rgba(0,0,0,.7)] backdrop-blur-md transition hover:bg-[#1a0c12]/80"
             >
               <Play className="ml-1 size-7 fill-current" aria-hidden="true" />
             </m.span>
@@ -185,28 +146,6 @@ export function EventVideo({ src, poster, label, onError, children }: EventVideo
           <span aria-hidden="true" className="absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border-2 border-champagne/30 border-t-champagne" />
         )}
       </button>
-
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#1a0c12]/70 to-transparent" />
-
-      <div className="absolute right-3 bottom-3 z-[2] flex items-center gap-2">
-        <AnimatePresence>
-          {playing && muted && (
-            <m.span
-              key="hint"
-              initial={{ opacity: 0, x: 8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 8 }}
-              aria-hidden="true"
-              className="pointer-events-none rounded-full bg-[#1a0c12]/60 px-3 py-1.5 font-sans text-[0.7rem] tracking-wide text-ivory backdrop-blur-md"
-            >
-              Tap for sound
-            </m.span>
-          )}
-        </AnimatePresence>
-        <button type="button" onClick={toggleSound} aria-label={muted ? 'Turn video sound on' : 'Turn video sound off'} aria-pressed={!muted} className={`${control} size-10`}>
-          {muted ? <VolumeX className="size-[18px]" aria-hidden="true" /> : <Volume2 className="size-[18px]" aria-hidden="true" />}
-        </button>
-      </div>
     </div>
   );
 }

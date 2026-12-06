@@ -145,6 +145,8 @@
       0 0 0 1px rgb(216 189 145 / 0.35),
       0 0 90px -10px rgb(0 0 0 / 0.6);
     overflow-x: hidden;
+    /* Its own layer stack, so the glitter (z-index -1) sits on the paper, under everything else. */
+    isolation: isolate;
   }
   @supports (overflow-x: clip) {
     .app-frame {
@@ -405,6 +407,36 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    AMBIENT ANIMATIONS (CSS only: transform/opacity → GPU composited)
    ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Gold glitter on the page (GlitterBackdrop): fixed to the screen within the
+   phone-width column, under all content; each layer fades in and out. */
+.glitter {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  max-width: var(--app-width);
+  margin-inline: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glitter > span {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  opacity: 0.6;
+  will-change: opacity;
+  animation: glitter-twinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes glitter-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .petal-layer[data-paused='true'] *,
 .particle-layer[data-paused='true'] * {
   animation-play-state: paused !important;
@@ -549,6 +581,7 @@
   }
   .petal,
   .particle,
+  .glitter > span,
   .shimmer,
   .flame,
   .bulb,

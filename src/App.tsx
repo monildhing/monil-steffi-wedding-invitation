@@ -11,9 +11,11 @@ import { OpeningEnvelope } from './components/OpeningEnvelope';
 import { PhotoGallery } from './components/PhotoGallery';
 import { RSVPForm } from './components/RSVPForm';
 import { RsvpContacts } from './components/RsvpContacts';
+import { ScrollHint } from './components/ScrollHint';
 import { SiteHeader } from './components/SiteHeader';
 import { VenueSection } from './components/VenueSection';
 import { WeddingCountdown } from './components/WeddingCountdown';
+import { GlitterBackdrop } from './components/ui/Ambient';
 import { MusicProvider } from './context/MusicContext';
 import { ToastProvider } from './context/ToastContext';
 
@@ -40,6 +42,7 @@ export default function App() {
           <MusicProvider>
             {/* Phone-width column on every screen (see .app-frame in theme.css). */}
             <div className="app-frame">
+              <GlitterBackdrop />
               <AnimatePresence>{!opened && <OpeningEnvelope key="envelope" onOpen={handleOpen} />}</AnimatePresence>
 
               {opened && (
@@ -59,6 +62,7 @@ export default function App() {
                   </main>
                   <Footer />
                   <MusicPlayer />
+                  <ScrollHint />
                 </>
               )}
             </div>

@@ -85,3 +85,63 @@ export function GoldParticles({ count = 18, seed = 3, className = '' }: { count?
     </div>
   );
 }
+
+/* ─── Glitter backdrop ──────────────────────────────────────────────────── */
+
+const GLITTER_COLORS = ['#B8893F', '#C9A45C', '#D8BD91', '#E2C27E', '#F3E2B8'];
+
+/** A tile of fine gold specks and a few four-point sparkles, as a data URI. */
+function glitterTile(seed: number, width: number, height: number, specks: number, sparkles: number): string {
+  const rnd = seeded(seed);
+  const x = () => (6 + rnd() * (width - 12)).toFixed(1);
+  const y = () => (6 + rnd() * (height - 12)).toFixed(1);
+  const colour = () => GLITTER_COLORS[Math.floor(rnd() * GLITTER_COLORS.length)];
+  let marks = '';
+  for (let i = 0; i < specks; i++) {
+    marks += `<circle cx='${x()}' cy='${y()}' r='${(0.5 + rnd() * 0.8).toFixed(2)}' fill='${colour()}' opacity='${(0.45 + rnd() * 0.5).toFixed(2)}'/>`;
+  }
+  for (let i = 0; i < sparkles; i++) {
+    const s = 2.5 + rnd() * 2.5;
+    const c = s * 0.18;
+    marks += `<path transform='translate(${x()} ${y()})' d='M0 ${-s}Q${c} ${-c} ${s} 0Q${c} ${c} 0 ${s}Q${-c} ${c} ${-s} 0Q${-c} ${-c} 0 ${-s}Z' fill='#C9A45C' opacity='.8'/>`;
+  }
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'>${marks}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+/**
+ * Four layers, each twinkling on its own beat. The specks repeat in small
+ * tiles (too fine to notice); the sparkles are spread over tiles larger than a
+ * phone screen, so they never line up in a visible grid.
+ */
+const GLITTER_LAYERS = [
+  { image: glitterTile(11, 151, 151, 9, 0), width: 151, height: 151, dur: '3.4s', delay: '0s' },
+  { image: glitterTile(23, 211, 211, 11, 0), width: 211, height: 211, dur: '4.6s', delay: '-1.7s' },
+  { image: glitterTile(37, 430, 940, 8, 5), width: 430, height: 940, dur: '5.8s', delay: '-3.9s' },
+  { image: glitterTile(53, 470, 1010, 8, 5), width: 470, height: 1010, dur: '4.9s', delay: '-0.8s' },
+];
+
+/**
+ * Fine gold glitter behind the whole invitation, twinkling softly. It sits
+ * under every section and card (see .glitter in theme.css), stays put while
+ * the page scrolls, and holds still for reduced-motion users.
+ */
+export function GlitterBackdrop() {
+  return (
+    <div aria-hidden="true" className="glitter">
+      {GLITTER_LAYERS.map((layer) => (
+        <span
+          key={layer.width}
+          style={
+            {
+              backgroundImage: layer.image,
+              backgroundSize: `${layer.width}px ${layer.height}px`,
+              '--dur': layer.dur,
+              '--delay': layer.delay,
+            } as Vars
+          }
+        />
+      ))}
+    </div>
+  );
+}

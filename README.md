@@ -133,6 +133,7 @@ is waiting for.
 | --- | --- |
 | `images/couple/` | `couple.jpg` for the couple section, `couple-closing.jpg` for the ending |
 | `images/gallery/` | Photos for the "Our Story in Frames" gallery, listed in `gallery` in `src/config/assets.ts` |
+| `images/family/families.webp` | Both families together, ending the bride's invitation under "With Love, Khatol & Dhing Family" |
 | `video/sangeet.mp4` | The dance clip shown on the Sangeet card (see below) |
 | `images/events/venue.jpg` | A landscape photo of the venue |
 | `images/caricatures/` | `couple`, `carnival`, `mayra`, `sangeet`, `barat`, `closing`. Transparent PNG/WebP works best. |
@@ -172,9 +173,9 @@ version.
 ### Sangeet video
 
 The Sangeet card shows a short clip in place of its illustration. It plays
-silently on a loop while it is on screen, and guests can tap for sound (the
-background music pauses meanwhile). Nothing downloads until a guest scrolls to
-it. With Data Saver or reduced motion turned on, it waits for a tap instead.
+silently on a loop while it is on screen; it has no sound, so the background
+music plays on. Nothing downloads until a guest scrolls to it. With Data Saver
+or reduced motion turned on, it waits for a tap instead.
 
 Camera clips are far too big to send as they are (the original is 600 MB for
 22 seconds), so shrink it first. You need ffmpeg once:

@@ -85,7 +85,7 @@ describe("the bride's invitation calendar", () => {
       'DTSTART;TZID=Asia/Kolkata:20270124T081500',
       'DTSTART;TZID=Asia/Kolkata:20270124T111500',
     ]);
-    expect(bride).toContain('SUMMARY:Barata Aagman');
+    expect(bride).toContain('SUMMARY:Barat Aagman');
   });
 
   it("never shares a UID with the groom's calendar", () => {
@@ -102,7 +102,7 @@ describe("the bride's invitation calendar", () => {
 
   it("names Steffi first on the bride's calendar and Monil first on the groom's", () => {
     expect(bride).toContain("X-WR-CALNAME:Steffi & Monil's Wedding");
-    expect(bride).toContain("SUMMARY:Barata Aagman · Steffi & Monil's Wedding");
+    expect(bride).toContain("SUMMARY:Barat Aagman · Steffi & Monil's Wedding");
     // (PRODID is the file's internal maker id, never shown to guests.)
     expect(bride.replace(/^PRODID:.*$/m, '')).not.toContain('Monil & Steffi');
     expect(groom).toContain("X-WR-CALNAME:Monil & Steffi's Wedding");

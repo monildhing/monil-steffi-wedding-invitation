@@ -7,8 +7,8 @@
  *
  * - Writes src/assets/video/<name>.mp4: at most 1280 px on its long edge
  *   (720p), at most 30 fps (50 fps becomes 25 and 60 becomes 30: dropping
- *   every other frame keeps motion smooth), H.264 + AAC, which every phone and
- *   WhatsApp's in-app browser can play. The data needed to start playing is moved to the
+ *   every other frame keeps motion smooth), H.264 without sound (the clip plays
+ *   silently), which every phone and WhatsApp's in-app browser can play. The data needed to start playing is moved to the
  *   front of the file, so it starts before it has fully downloaded.
  * - Writes src/assets/video/<name>-poster.jpg, a still shown before it loads.
  * - The original clip is not changed. Keep it out of public/ and src/, or it
@@ -76,7 +76,8 @@ run([
   ...fpsCap,
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-maxrate', '2M', '-bufsize', '4M',
   '-profile:v', 'high', '-level:v', '4.0', '-pix_fmt', 'yuv420p',
-  '-c:a', 'aac', '-b:a', '96k', '-ac', '2',
+  // No sound track: the clip always plays silently, so it would only cost guests data.
+  '-an',
   '-movflags', '+faststart',
   '-map_metadata', '-1',
   video,

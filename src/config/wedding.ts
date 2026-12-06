@@ -39,6 +39,7 @@ export interface FamilyRelation {
 export interface FamilySide {
   title: string;
   person: string;
+  /** Parents first, then each older generation; each invitation picks its display order (`InvitationSide.familyOrder`). */
   relations: FamilyRelation[];
 }
 
@@ -248,7 +249,7 @@ export const events: WeddingEvent[] = [
     date: '2027-01-23',
     time: '19:00',
     description:
-      'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner.',
+      'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner. Dinner arrangements will also be made before sunset.',
     venueId: 'paradiseBliss',
     theme: 'night',
     art: 'sangeet',
@@ -355,8 +356,8 @@ export const brideEvents: WeddingEvent[] = [
     art: 'kalash',
   },
   {
-    id: 'barata-aagman',
-    title: 'Barata Aagman',
+    id: 'barat-aagman',
+    title: 'Barat Aagman',
     day: 2,
     date: '2027-01-24',
     time: '11:15',
@@ -393,10 +394,12 @@ export interface RsvpContact {
 export interface BlessingFamily {
   /** e.g. "Khatol Family" */
   name: string;
-  /** Shown under the name, e.g. "Nanihal" */
+  /** Shown under the name, e.g. "Nanihal" (or above the members, e.g. "Maternal Family") */
   relation?: string;
   /** Shown in brackets, e.g. "Bikaner, Jaipur" */
   place?: string;
+  /** Family members named one by one, e.g. "Bhagwati Lal & Sarita Devi"; then "& All {name}" closes the list. */
+  members?: string[];
 }
 
 /** The RSVP page, set like the last page of a printed card. */
@@ -417,9 +420,20 @@ export interface InvitationSide {
   path: '' | `${string}/`;
   /** Whose name, photo and family come first throughout this invitation. */
   order: readonly [Partner, Partner];
+  /**
+   * The order of the "Son of / Grandson of …" lines on the family cards:
+   * 'parentsFirst' as written in `families`, or 'eldersFirst' (great-grandparents, then grandparents, then parents).
+   */
+  familyOrder: 'parentsFirst' | 'eldersFirst';
   events: WeddingEvent[];
   /** The RSVP page; null hides it until the details are ready. */
   rsvpCard: RsvpCard | null;
+  /**
+   * Ends the invitation with a photo of both families (`photos.families` in
+   * config/assets.ts), signed "With Love, {familiesSignoff}", after the
+   * couple's sign-off. null leaves it out.
+   */
+  familiesSignoff: string | null;
 }
 
 export const invitationSides: Record<InvitationSideId, InvitationSide> = {
@@ -428,9 +442,49 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     label: "Groom's Family",
     path: '',
     order: ['groom', 'bride'],
+    // The groom's family lists the elders first: Great-grandson of, Grandson of, then Son of.
+    familyOrder: 'eldersFirst',
     events,
-    // The groom's RSVP page details are still to come; the section stays hidden until then.
-    rsvpCard: null,
+    rsvpCard: {
+      names: ['Aripta Ashish Bohra', 'Chinmay Dhing'],
+      blessings: [
+        {
+          name: 'Dhing Family',
+          members: [
+            'Mandan Lal Ji & Sayar Bai Ji',
+            'Bhagwati Lal Ji & Sarita Devi Ji',
+            'Lt. Basnital Lal Ji & Kanak Devi Ji',
+            'Babulal Ji & Sushila Devi Ji',
+            'Ramesh Ji & Manju Ji',
+            'Rajesh Ji & Rekha Ji',
+            'Prakash Ji & Lt. Madhu Ji',
+            'Vijay Ji & Anjana Ji',
+            'Gautam Ji & Maina Ji',
+            'Sandeep Ji & Archana Ji',
+            'Sonu Ji & Ankita Ji',
+            'Dr. Amit Ji & Deepali Ji',
+            'Ashish Ji & Shruti Ji',
+          ],
+        },
+        {
+          name: 'Nagori Family',
+          relation: 'Maternal Family',
+          members: [
+            'Smt. Ugam Bai Ji & Lt. Basanti Lal Ji',
+            'Ajit Ji & Saroj Ji',
+            'Gautam Ji & Madhu Ji',
+            'Nirmal Ji & Kiran Ji',
+            'Jayantilal Ji & Chandan Bala Ji',
+            'Arvind Ji & Lt. Seema Ji',
+            'Bhavika Ji',
+            'Preet Ji',
+          ],
+        },
+      ],
+      // No contact numbers yet for the groom's side; the "For any queries" block stays hidden while this is empty.
+      contacts: [],
+    },
+    familiesSignoff: null,
   },
   bride: {
     id: 'bride',
@@ -438,6 +492,7 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     path: 'bride/',
     // The bride's family writes Steffi first everywhere on their invitation.
     order: ['bride', 'groom'],
+    familyOrder: 'parentsFirst',
     events: brideEvents,
     rsvpCard: {
       names: ['Ayushi Khatol'],
@@ -448,8 +503,11 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
       contacts: [
         { name: 'Sushil Khatol', phone: '99288 00354' },
         { name: 'Paras Pugalia', phone: '98293 70473' },
+        { name: 'Ayushi Khatol', phone: '99540 53027' },
       ],
     },
+    // Ends with the engagement photo of both families, below the couple's closing photo and sign-off.
+    familiesSignoff: 'Khatol & Dhing Family',
   },
 };
 
@@ -542,6 +600,8 @@ export const copy = {
   rsvpCard: {
     heading: 'R.S.V.P.',
     blessings: 'With love and blessings of',
+    /** Closes a family's list of members, e.g. "& All Dhing Family". */
+    allOf: (family: string) => `& All ${family}`,
     contacts: 'For any queries, please reach out to',
   },
 

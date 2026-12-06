@@ -2,7 +2,6 @@ import { AnimatePresence, m, useMotionValueEvent, useScroll } from 'framer-motio
 import { useState } from 'react';
 import { activeCoupleNames } from '../config/side';
 import { Monogram } from './art/Monogram';
-import { ShareIconButton } from './ShareButton';
 
 const LINKS = [
   { href: '#couple', label: 'Couple' },
@@ -42,12 +41,6 @@ export function SiteHeader() {
                 </li>
               ))}
             </ul>
-            <div className="flex items-center gap-2">
-              <ShareIconButton />
-              <a href="#rsvp" className="btn btn-primary !min-h-10 !px-5 !py-2 !text-[0.68rem]">
-                RSVP
-              </a>
-            </div>
           </nav>
         </m.header>
       )}

@@ -1,4 +1,5 @@
 import { MessageCircle, Phone } from 'lucide-react';
+import { Fragment } from 'react';
 import { activeSide } from '../config/side';
 import { copy, type BlessingFamily, type RsvpContact } from '../config/wedding';
 import { CornerFlourish, Divider, LotusMark, Mandala } from './art/Ornaments';
@@ -76,6 +77,34 @@ export function RsvpContacts() {
 }
 
 function Family({ family }: { family: BlessingFamily }) {
+  const relation = family.relation && (
+    <p className="font-cinzel text-[0.68rem] font-semibold tracking-[0.3em] text-gold-deep uppercase">{family.relation}</p>
+  );
+
+  // A family named member by member: label on top, the names, then "& All Dhing Family".
+  if (family.members?.length) {
+    return (
+      <>
+        {relation}
+        <ul className={`space-y-1 ${relation ? 'mt-3' : ''}`}>
+          {family.members.map((member) => (
+            <li key={member} className="font-display text-[1.2rem] leading-snug text-ink">
+              {/* On a narrow phone a couple wraps at the "&", never inside a name. */}
+              {member.split(' & ').map((person, i) => (
+                <Fragment key={person}>
+                  {i > 0 && ' & '}
+                  <span className="whitespace-nowrap">{person}</span>
+                </Fragment>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 font-display text-[1.5rem] leading-snug font-medium text-maroon">{copy.rsvpCard.allOf(family.name)}</p>
+        {family.place && <p className="mt-1 font-display text-[1.15rem] text-brown italic">({family.place})</p>}
+      </>
+    );
+  }
+
   return (
     <>
       <p className="font-display text-[1.5rem] leading-snug font-medium text-ink">{family.name}</p>

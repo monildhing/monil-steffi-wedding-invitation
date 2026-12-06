@@ -65,23 +65,37 @@ function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
   const dark = event.theme === 'night';
   const flip = index % 2 === 1;
   const number = String(index + 1).padStart(2, '0');
-  const customArt = resolveAsset(artwork.events[event.art].src);
-  const [artFailed, setArtFailed] = useState(false);
+  const artEntry = artwork.events[event.art];
+  const [failedArt, setFailedArt] = useState<string[]>([]);
+  /** The custom images that exist and have loaded; two or more sit side by side. */
+  const customArt = (Array.isArray(artEntry) ? artEntry : [artEntry]).flatMap((asset) => {
+    const url = resolveAsset(asset.src);
+    return url && !failedArt.includes(url) ? [{ asset, url }] : [];
+  });
+  /** A photograph (fit: cover) fills the frame edge to edge. */
+  const showPhoto = customArt.some(({ asset }) => asset.fit === 'cover');
   const video = eventVideos[event.id];
   const videoUrl = resolveAsset(video?.src);
   const [videoFailed, setVideoFailed] = useState(false);
   const showVideo = Boolean(video && videoUrl && !videoFailed);
 
   const art =
-    customArt && !artFailed ? (
-      <img
-        src={customArt}
-        alt={artwork.events[event.art].alt}
-        loading="lazy"
-        decoding="async"
-        onError={() => setArtFailed(true)}
-        className="h-full w-full object-contain"
-      />
+    customArt.length > 0 ? (
+      // A thin gold seam between photos shown side by side.
+      <div className={customArt.length > 1 ? 'grid h-full w-full grid-flow-col auto-cols-fr grid-rows-1 gap-[3px] bg-champagne' : 'h-full w-full'}>
+        {customArt.map(({ asset, url }) => (
+          <img
+            key={url}
+            src={url}
+            alt={asset.alt}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedArt((failed) => [...failed, url])}
+            style={asset.focus ? { objectPosition: asset.focus } : undefined}
+            className={`h-full w-full min-w-0 ${asset.fit === 'cover' ? 'object-cover' : 'object-contain'}`}
+          />
+        ))}
+      </div>
     ) : (
       <EventArt art={event.art} className="h-full w-full" />
     );
@@ -137,8 +151,8 @@ function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
               </m.div>
             </div>
           )}
-          {/* The caricature would cover the dancers, so it steps aside for a video. */}
-          {event.caricature && !showVideo && (
+          {/* The caricature would cover the couple, so it steps aside for a video or a photograph. */}
+          {event.caricature && !showVideo && !showPhoto && (
             <m.div
               className={`absolute bottom-3 w-[5.6rem] sm:bottom-5 sm:w-28 ${flip && !event.grand ? 'left-3 sm:left-5' : 'right-3 sm:right-5'}`}
               initial={{ opacity: 0, scale: 0.6 }}

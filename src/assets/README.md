@@ -11,9 +11,12 @@ The extension doesn't matter: `couple.webp` or `couple.png` works in place of `c
 | --- | --- | --- |
 | `images/couple/couple.jpg` | Couple section, centre | Portrait ≈ 4 : 5 |
 | `images/couple/couple-closing.jpg` | Closing "With Love" section | Portrait ≈ 4 : 5 |
+| `images/family/families.webp` | Very end of the bride's invitation, after the couple's sign-off, signed "With Love, Khatol & Dhing Family" (`familiesSignoff` in config/wedding.ts) | Landscape 3 : 2, shown uncropped |
 | `images/gallery/*.webp` | "Our Story in Frames" gallery (listed in `gallery` in `config/assets.ts`) | Any; set `size` to `wide`, `tall` or `small` |
 | `video/sangeet.mp4` + `video/sangeet-poster.jpg` | Sangeet card, in place of its illustration | Made by `npm run optimize-video` |
 | `images/events/venue.jpg` | Venue section | Landscape ≈ 16 : 10 |
+| `images/events/carnival.webp` | Carnival card (both invitations), in place of its illustration; its caricature steps aside | Landscape photo ≈ 3 : 2, `fit: 'cover'` in config/assets.ts |
+| `images/events/barat-hands.webp`, `images/events/barat-rings.webp` | Barat card (both invitations), side by side in place of its illustration; its caricature steps aside | Two portrait photos ≈ 2 : 3, listed together under `barat` in config/assets.ts |
 | `images/caricatures/couple.svg` | Couple section medallion | Drawn by `node scripts/draw-caricatures.mjs`; or use a transparent PNG / WebP |
 | `images/caricatures/carnival.svg` | Carnival card | Drawn by `node scripts/draw-caricatures.mjs`; or use a transparent PNG / WebP |
 | `images/caricatures/mayra.svg` | Mayra card | Drawn by `node scripts/draw-caricatures.mjs`; or use a transparent PNG / WebP |
