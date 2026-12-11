@@ -11,8 +11,8 @@ import { EASE_ROYAL, Reveal } from './ui/Reveal';
 
 /**
  * Section 9 — the closing "With Love" thank-you and the page footer.
- * On an invitation with `familiesSignoff` (the bride's), both families' photo
- * comes last, after the couple's sign-off.
+ * On an invitation with `familiesSignoff` (the bride's), a family's own
+ * "With Love" comes last, after the couple's sign-off.
  */
 export function Footer() {
   const venue = venues[wedding.mainVenueId];
@@ -62,11 +62,7 @@ export function Footer() {
         {families && (
           <div className="mx-auto mt-16 max-w-md">
             <Reveal>
-              {/* Uncropped: a 3 : 2 frame for a 3 : 2 photo, and no parallax zoom, so nobody at the edges is cut off. */}
-              <PhotoFrame asset={photos.families} className="aspect-[3/2] w-full !bg-forest" />
-            </Reveal>
-            <Reveal delay={0.1}>
-              <p className="mt-7 font-display text-xl text-cream/90 italic sm:text-2xl">{copy.closing.signoff}</p>
+              <p className="font-display text-xl text-cream/90 italic sm:text-2xl">{copy.closing.signoff}</p>
               <p className="mt-1 font-display text-[clamp(1.75rem,7.4*var(--vw),2.4rem)] leading-tight font-medium text-champagne">{families}</p>
             </Reveal>
           </div>

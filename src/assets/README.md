@@ -11,7 +11,6 @@ The extension doesn't matter: `couple.webp` or `couple.png` works in place of `c
 | --- | --- | --- |
 | `images/couple/couple.jpg` | Couple section, centre | Portrait ≈ 4 : 5 |
 | `images/couple/couple-closing.jpg` | Closing "With Love" section | Portrait ≈ 4 : 5 |
-| `images/family/families.webp` | Very end of the bride's invitation, after the couple's sign-off, signed "With Love, Khatol & Dhing Family" (`familiesSignoff` in config/wedding.ts) | Landscape 3 : 2, shown uncropped |
 | `images/gallery/*.webp` | "Our Story in Frames" gallery (listed in `gallery` in `config/assets.ts`) | Any; set `size` to `wide`, `tall` or `small` |
 | `video/sangeet.mp4` + `video/sangeet-poster.jpg` | Sangeet card, in place of its illustration | Made by `npm run optimize-video` |
 | `images/events/venue.jpg` | Venue section | Landscape ≈ 16 : 10 |

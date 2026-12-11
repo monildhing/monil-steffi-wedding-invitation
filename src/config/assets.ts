@@ -38,15 +38,6 @@ export const photos = {
   couple: { src: 'images/couple/couple.webp', alt: 'Monil and Steffi smiling at each other under white marble arches', focus: '50% 30%' },
   /** Portrait (≈ 4:5), shown in the closing "With Love" section. */
   closing: { src: 'images/couple/couple-closing.webp', alt: 'Monil and Steffi framed by carved palace arches', focus: '50% 58%' },
-  /**
-   * Landscape (3:2), both families together, at the very end of the
-   * invitations that set `familiesSignoff` in config/wedding.ts (the bride's).
-   * Shown uncropped.
-   */
-  families: {
-    src: 'images/family/families.webp',
-    alt: 'Monil and Steffi at their engagement with the Khatol and Dhing families',
-  },
   /** Landscape (≈ 16:10), the venue. */
   venue: { src: 'images/events/venue.webp', alt: 'Hotel Paradise Bliss, Udaipur, lit up at dusk', focus: '54% 50%' },
 } satisfies Record<string, ImageAsset>;

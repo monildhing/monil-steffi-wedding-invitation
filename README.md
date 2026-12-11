@@ -133,7 +133,6 @@ is waiting for.
 | --- | --- |
 | `images/couple/` | `couple.jpg` for the couple section, `couple-closing.jpg` for the ending |
 | `images/gallery/` | Photos for the "Our Story in Frames" gallery, listed in `gallery` in `src/config/assets.ts` |
-| `images/family/families.webp` | Both families together, ending the bride's invitation under "With Love, Khatol & Dhing Family" |
 | `video/sangeet.mp4` | The dance clip shown on the Sangeet card (see below) |
 | `images/events/venue.jpg` | A landscape photo of the venue |
 | `images/caricatures/` | `couple`, `carnival`, `mayra`, `sangeet`, `barat`, `closing`. Transparent PNG/WebP works best. |

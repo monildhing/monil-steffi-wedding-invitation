@@ -441,8 +441,7 @@ export interface InvitationSide {
   /** The RSVP page; null hides it until the details are ready. */
   rsvpCard: RsvpCard | null;
   /**
-   * Ends the invitation with a photo of both families (`photos.families` in
-   * config/assets.ts), signed "With Love, {familiesSignoff}", after the
+   * Ends the invitation with "With Love, {familiesSignoff}", after the
    * couple's sign-off. null leaves it out.
    */
   familiesSignoff: string | null;
@@ -518,8 +517,8 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
         { name: 'Ayushi Khatol', phone: '99540 53027' },
       ],
     },
-    // Ends with the engagement photo of both families, below the couple's closing photo and sign-off.
-    familiesSignoff: 'Khatol & Dhing Family',
+    // Ends with the family's own "With Love", below the couple's closing photo and sign-off.
+    familiesSignoff: 'Khatol Family',
   },
 };
 
