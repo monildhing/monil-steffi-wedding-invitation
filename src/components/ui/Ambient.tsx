@@ -1,9 +1,12 @@
 import { useInView, useReducedMotion } from 'framer-motion';
 import { useMemo, useRef, type CSSProperties } from 'react';
 import { seeded } from '../art/geometry';
+import { Mandala } from '../art/Ornaments';
 
 const PETAL = 'M10 0C16 4 20 12 17 20 15 24 12 26 10 26 8 26 5 24 3 20 0 12 4 4 10 0Z';
 const PETAL_COLORS = ['#B5536C', '#C9707F', '#E39B2D', '#D8BD91', '#9E2A3A', '#EDB23A'];
+/** Rose petals only: the opening page's shower, which carries on over every section. */
+const ROSE_PETALS = ['#A81C4B', '#C2385F', '#D3587C', '#8E1640', '#E07F9C'];
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -11,7 +14,17 @@ type Vars = CSSProperties & Record<`--${string}`, string | number>;
  * Gently falling rose & marigold petals. Pure CSS transforms (GPU composited),
  * paused while off-screen and disabled for reduced-motion users.
  */
-export function FloatingPetals({ count = 10, seed = 1, className = '' }: { count?: number; seed?: number; className?: string }) {
+export function FloatingPetals({
+  count = 10,
+  seed = 1,
+  colors = PETAL_COLORS,
+  className = '',
+}: {
+  count?: number;
+  seed?: number;
+  colors?: readonly string[];
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref);
   const reduce = useReducedMotion();
@@ -22,7 +35,7 @@ export function FloatingPetals({ count = 10, seed = 1, className = '' }: { count
       return {
         key: i,
         size,
-        color: PETAL_COLORS[Math.floor(rnd() * PETAL_COLORS.length)],
+        color: colors[Math.floor(rnd() * colors.length)],
         style: {
           left: `${(i / count) * 100 + rnd() * (100 / count)}%`,
           '--dur': `${11 + rnd() * 9}s`,
@@ -34,7 +47,7 @@ export function FloatingPetals({ count = 10, seed = 1, className = '' }: { count
         } as Vars,
       };
     });
-  }, [count, seed]);
+  }, [count, seed, colors]);
 
   if (reduce) return null;
   return (
@@ -48,6 +61,40 @@ export function FloatingPetals({ count = 10, seed = 1, className = '' }: { count
           </span>
         </span>
       ))}
+    </div>
+  );
+}
+
+/** The opening page's falling rose petals. */
+export function OpeningPetals() {
+  return <FloatingPetals count={12} seed={2} colors={ROSE_PETALS} />;
+}
+
+/**
+ * The opening page's petal shower, falling over every section of the
+ * invitation: fixed to the screen within the phone-width column, above the
+ * page content but under the header, music player and photo viewer.
+ */
+export function PetalShower() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 mx-auto max-w-(--app-width)">
+      <OpeningPetals />
+    </div>
+  );
+}
+
+/**
+ * The opening page's backdrop: a soft ivory glow with a faint lotus mandala.
+ * App fixes it to the screen behind every section; the envelope's own page
+ * draws the glow without the mandala, under its palace and florals.
+ */
+export function OpeningBackdrop({ className = '', mandala = true }: { className?: string; mandala?: boolean }) {
+  return (
+    <div aria-hidden="true" className={`pointer-events-none overflow-hidden ${className}`}>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,251,242,.95)_0%,rgba(248,241,229,0)_60%),radial-gradient(ellipse_at_50%_110%,rgba(216,189,145,.35),transparent_55%)]" />
+      {mandala && (
+        <Mandala className="absolute left-1/2 top-[62%] w-[min(150*var(--vw),980px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
+      )}
     </div>
   );
 }

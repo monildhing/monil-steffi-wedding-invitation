@@ -1,9 +1,15 @@
-import { petalRing } from './geometry';
+import { useSvgId } from '../../hooks/useSvgId';
+import { dotRing, petalRing } from './geometry';
 
 interface GaneshaProps {
   className?: string;
   /** Lotus-petal halo (prabhavali) behind the deity. */
   halo?: boolean;
+  /**
+   * Foil-pressed look: ivory face and ears, gold leaf crown, blush cheeks and a
+   * ruby on the crown, with a ring of large lotus petals as the halo.
+   */
+  embossed?: boolean;
   /** Line colour. */
   color?: string;
   /** Soft fill for the ears. */
@@ -19,6 +25,23 @@ interface GaneshaProps {
 }
 
 const HALO_PETALS = petalRing(36, 88, 97, 4.6);
+const LOTUS_HALO = {
+  outer: petalRing(24, 89.6, 109, 6.6, 100, 100, 7.5),
+  inner: petalRing(24, 92, 103, 3, 100, 100, 7.5),
+  dots: dotRing(48, 82.5, 0.9),
+};
+
+/**
+ * The head and trunk as one closed shape (the face sides, the trunk's left
+ * edge and curl, then its right edge), filled behind the line work.
+ */
+const HEAD =
+  'M71 66C68.5 75 68.5 85 72.5 94.5 75 100 79 104.5 83 108.5 86 111.5 87.6 114 88.6 117L92.4 119C92.2 125 92.4 130 93 136 94 150 98 162 106 168 114 174 126 172 128 162 130 152 120 148 116 154L113 151C108 148 106 140 106 128V119L111.4 117C112.4 114 114 111.5 117 108.5 121 104.5 125 100 127.5 94.5 131.5 85 131.5 75 129 66Z';
+const EARS = [
+  'M72 66C62 58 46 56 34 62 24 67 20 80 22 94 24 108 30 120 40 128 48 134 58 134 66 128 70 124 74 118 77 112Z',
+  'M128 66C138 58 154 56 166 62 176 67 180 80 178 94 176 108 170 120 160 128 152 134 142 134 134 128 130 124 126 118 123 112Z',
+];
+const CROWN = 'M74 58C72 47 77 39 84 33 88 29 92 26 95 21 97 17 98.5 13 100 9 101.5 13 103 17 105 21 108 26 112 29 116 33 123 39 128 47 126 58Z';
 
 /**
  * Lord Ganesha — a refined gold line-art emblem (crowned head, fan ears,
@@ -28,6 +51,7 @@ const HALO_PETALS = petalRing(36, 88, 97, 4.6);
 export function Ganesha({
   className,
   halo = false,
+  embossed = false,
   color = '#A77B42',
   wash = '#D8BD91',
   bindu = '#641F32',
@@ -37,9 +61,54 @@ export function Ganesha({
   width,
   height,
 }: GaneshaProps) {
+  const id = useSvgId('ganesha');
+  const line = embossed ? `url(#${id}-line)` : color;
+
   return (
-    <svg viewBox="0 0 200 200" className={className} role="img" aria-label={label} x={x} y={y} width={width} height={height}>
-      {halo && (
+    <svg
+      viewBox={embossed && halo ? '-14 -14 228 228' : '0 0 200 200'}
+      className={className}
+      role="img"
+      aria-label={label}
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+    >
+      {embossed && (
+        <defs>
+          <linearGradient id={`${id}-line`} gradientUnits="userSpaceOnUse" x1="20" y1="10" x2="180" y2="180">
+            <stop offset="0" stopColor="#C89B52" />
+            <stop offset=".5" stopColor="#9C7136" />
+            <stop offset="1" stopColor="#B88A45" />
+          </linearGradient>
+          <radialGradient id={`${id}-ivory`} gradientUnits="userSpaceOnUse" cx="96" cy="84" r="78">
+            <stop offset="0" stopColor="#FFFCF4" />
+            <stop offset=".6" stopColor="#F6EBD3" />
+            <stop offset="1" stopColor="#E6D0A4" />
+          </radialGradient>
+          <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#F3DFAE" />
+            <stop offset=".55" stopColor="#DDB872" />
+            <stop offset="1" stopColor="#C49A55" />
+          </linearGradient>
+          <radialGradient id={`${id}-blush`}>
+            <stop offset="0" stopColor="#E58C9C" stopOpacity=".55" />
+            <stop offset="1" stopColor="#E58C9C" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+      )}
+
+      {halo && embossed && (
+        <g stroke={line} strokeLinecap="round" strokeLinejoin="round">
+          <path d={LOTUS_HALO.outer} fill="#FBF3E2" fillOpacity={0.7} strokeWidth={0.8} />
+          <path d={LOTUS_HALO.inner} fill="none" strokeWidth={0.5} opacity={0.6} />
+          <circle cx="100" cy="100" r="88" fill="none" strokeWidth={1.4} />
+          <circle cx="100" cy="100" r="85.5" fill="none" strokeWidth={0.5} opacity={0.7} />
+          <path d={LOTUS_HALO.dots} fill="#B88A45" stroke="none" />
+        </g>
+      )}
+      {halo && !embossed && (
         <g fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">
           <path d={HALO_PETALS} strokeWidth={0.7} opacity={0.7} />
           <circle cx="100" cy="100" r="86" strokeWidth={0.8} opacity={0.8} />
@@ -47,13 +116,30 @@ export function Ganesha({
         </g>
       )}
 
-      {/* ears — soft wash */}
-      <g fill={wash} fillOpacity={0.24}>
-        <path d="M72 66C62 58 46 56 34 62 24 67 20 80 22 94 24 108 30 120 40 128 48 134 58 134 66 128 70 124 74 118 77 112Z" />
-        <path d="M128 66C138 58 154 56 166 62 176 67 180 80 178 94 176 108 170 120 160 128 152 134 142 134 134 128 130 124 126 118 123 112Z" />
-      </g>
+      {embossed ? (
+        <g>
+          {EARS.map((d) => (
+            <path key={d} d={d} fill={`url(#${id}-ivory)`} />
+          ))}
+          <path d={HEAD} fill={`url(#${id}-ivory)`} />
+          <path d={CROWN} fill={`url(#${id}-leaf)`} />
+          <path d="M72 58Q100 51 128 58L129 66Q100 59 71 66Z" fill={`url(#${id}-leaf)`} />
+          <ellipse cx="80" cy="101" rx="7" ry="4.5" fill={`url(#${id}-blush)`} />
+          <ellipse cx="120" cy="101" rx="7" ry="4.5" fill={`url(#${id}-blush)`} />
+          {/* ivory tusks */}
+          <path d="M112.5 117.5C117.5 121.5 120.5 127.5 121.2 135.5 117 131 113.5 125.5 110 122Z" fill="#FFFBF0" />
+          <path d="M87.5 117.5C84 120 82.2 122.4 81.4 126.2L85.5 124.6C87 122.2 88.6 121.2 90.4 120.8Z" fill="#FFFBF0" />
+        </g>
+      ) : (
+        /* ears — soft wash */
+        <g fill={wash} fillOpacity={0.24}>
+          {EARS.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+      )}
 
-      <g fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke={line} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
         {/* ears */}
         <path d="M72 66C62 58 46 56 34 62 24 67 20 80 22 94 24 108 30 120 40 128 48 134 58 134 66 128 70 124 74 118 77 112" />
         <path d="M128 66C138 58 154 56 166 62 176 67 180 80 178 94 176 108 170 120 160 128 152 134 142 134 134 128 130 124 126 118 123 112" />
@@ -104,7 +190,7 @@ export function Ganesha({
         <path d="M87.5 117.5C84 120 82.2 122.4 81.4 126.2L85.5 124.6C87 122.2 88.6 121.2 90.4 120.8" strokeWidth={1.3} />
       </g>
 
-      <g fill={color}>
+      <g fill={embossed ? '#8C6532' : color}>
         <circle cx="87.8" cy="89.9" r="1.45" />
         <circle cx="112.2" cy="89.9" r="1.45" />
         <circle cx="80" cy="61.8" r="1" />
@@ -114,7 +200,7 @@ export function Ganesha({
         <circle cx="113" cy="60.2" r="1" />
         <circle cx="120" cy="61.8" r="1" />
         <path d="M100 56.6 102.6 59.4 100 62.6 97.4 59.4Z" />
-        <path d="M100 37.8 102.6 41.6 100 45.4 97.4 41.6Z" />
+        <path d="M100 37.8 102.6 41.6 100 45.4 97.4 41.6Z" fill={embossed ? '#9E1C46' : undefined} />
         <circle cx="100" cy="27.5" r="1.4" />
       </g>
       <path d="M100 72.5C102 75.3 102 77.2 100 78.8 98 77.2 98 75.3 100 72.5Z" fill={bindu} />

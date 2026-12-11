@@ -1,13 +1,14 @@
 import { m } from 'framer-motion';
-import { ArrowRight, CalendarDays, Clock, MapPin } from 'lucide-react';
 import { useState } from 'react';
-import { artwork, eventVideos } from '../config/assets';
+import { eventVideos } from '../config/assets';
 import { activeSide } from '../config/side';
-import { celebrationDays, copy, venues, type CelebrationDay, type WeddingEvent } from '../config/wedding';
+import { celebrationDays, copy, type CelebrationDay, type WeddingEvent } from '../config/wedding';
 import { resolveAsset } from '../lib/assets';
-import { eventStart, formatLongDate, formatTime, istDate } from '../lib/time';
+import { formatLongDate, istDate } from '../lib/time';
 import { EventArt } from './art/EventArt';
+import { EventFacts, useCustomArt } from './EventDetails';
 import { EventVideo } from './EventVideo';
+import { OrnateEventCard } from './OrnateEventCard';
 import { Divider, LotusMark } from './art/Ornaments';
 import { StringLights } from './art/Motifs';
 import { Caricature } from './ui/Caricature';
@@ -36,9 +37,13 @@ export function EventSection() {
             />
             {events
               .filter((event) => event.day === day.day)
-              .map((event) => (
-                <EventCard key={event.id} event={event} index={events.indexOf(event)} />
-              ))}
+              .map((event) =>
+                event.design === 'standard' ? (
+                  <EventCard key={event.id} event={event} index={events.indexOf(event)} />
+                ) : (
+                  <OrnateEventCard key={event.id} event={event} index={events.indexOf(event)} total={events.length} />
+                ),
+              )}
           </ol>
         </div>
       ))}
@@ -59,19 +64,11 @@ function DayHeader({ day }: { day: CelebrationDay }) {
 }
 
 function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
-  const start = eventStart(event);
-  const venue = venues[event.venueId];
-  const startVenue = event.startVenueId ? venues[event.startVenueId] : null;
   const dark = event.theme === 'night';
   const flip = index % 2 === 1;
   const number = String(index + 1).padStart(2, '0');
-  const artEntry = artwork.events[event.art];
-  const [failedArt, setFailedArt] = useState<string[]>([]);
   /** The custom images that exist and have loaded; two or more sit side by side. */
-  const customArt = (Array.isArray(artEntry) ? artEntry : [artEntry]).flatMap((asset) => {
-    const url = resolveAsset(asset.src);
-    return url && !failedArt.includes(url) ? [{ asset, url }] : [];
-  });
+  const { images: customArt, onError: onArtError } = useCustomArt(event.art);
   /** A photograph (fit: cover) fills the frame edge to edge. */
   const showPhoto = customArt.some(({ asset }) => asset.fit === 'cover');
   const video = eventVideos[event.id];
@@ -90,7 +87,7 @@ function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
             alt={asset.alt}
             loading="lazy"
             decoding="async"
-            onError={() => setFailedArt((failed) => [...failed, url])}
+            onError={() => onArtError(url)}
             style={asset.focus ? { objectPosition: asset.focus } : undefined}
             className={`h-full w-full min-w-0 ${asset.fit === 'cover' ? 'object-cover' : 'object-contain'}`}
           />
@@ -183,41 +180,7 @@ function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
             {event.title}
           </h3>
 
-          <ul className={`mt-5 space-y-2.5 text-[0.95rem] ${dark ? 'text-cream/90' : 'text-ink/85'}`}>
-            <li className="flex items-center gap-3">
-              <CalendarDays className={`size-4 shrink-0 ${dark ? 'text-champagne' : 'text-gold'}`} aria-hidden="true" />
-              <span>{formatLongDate(start)}</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <Clock className={`size-4 shrink-0 ${dark ? 'text-champagne' : 'text-gold'}`} aria-hidden="true" />
-              <span>
-                <time dateTime={start.toISOString()}>{formatTime(start)}</time> <span className="text-xs tracking-wide opacity-70">IST</span>
-              </span>
-            </li>
-            <li className="flex items-start gap-3">
-              <MapPin className={`mt-0.5 size-4 shrink-0 ${dark ? 'text-champagne' : 'text-gold'}`} aria-hidden="true" />
-              {startVenue ? (
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <a href={startVenue.mapsUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-champagne underline-offset-4 hover:text-maroon">
-                    {startVenue.name}, {startVenue.city}
-                  </a>
-                  <ArrowRight className="size-3.5 text-gold" aria-label="then on to" />
-                  <a href={venue.mapsUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-champagne underline-offset-4 hover:text-maroon">
-                    {venue.name}
-                  </a>
-                </span>
-              ) : (
-                <a
-                  href={venue.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`underline underline-offset-4 ${dark ? 'decoration-champagne/50 hover:text-champagne' : 'decoration-champagne hover:text-maroon'}`}
-                >
-                  {venue.name}, {venue.city}
-                </a>
-              )}
-            </li>
-          </ul>
+          <EventFacts event={event} dark={dark} className="mt-5 text-[0.95rem]" />
 
           <p className={`mt-6 font-display text-[1.22rem] leading-relaxed sm:text-[1.32rem] ${dark ? 'text-ivory/90' : 'text-ink/90'}`}>{event.description}</p>
 

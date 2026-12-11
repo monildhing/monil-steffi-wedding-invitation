@@ -18,7 +18,7 @@
  *  Set `fit: 'contain'` to never crop a photograph at all.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-import type { CaricatureSlot, EventArtKey } from './wedding';
+import type { CaricatureSlot, EventArtKey, InvitationSideId } from './wedding';
 
 export interface ImageAsset {
   /** Path relative to src/assets/, an absolute URL, or null for the placeholder. */
@@ -171,15 +171,34 @@ export const artwork: {
 
 /* ─── Background music ───────────────────────────────────────────────────── */
 
-/**
- * Starts when a guest taps "Tap to Open Invitation". AAC (M4A) at 80 kbps,
- * about 3 MB for the whole song; see "Adding the music" in README.md to
- * re-compress a new file. The music control stays hidden until the file exists.
- */
-export const music = {
-  src: 'audio/jashn-e-bahaaraa.m4a',
-  title: 'Jashn-e-Bahaaraa',
-  credit: 'Jodhaa Akbar',
+export interface MusicTrack {
+  /** Path relative to src/assets/. */
+  src: string;
+  title: string;
+  credit: string;
   /** Playback volume, 0 – 1. */
-  volume: 0.55,
+  volume: number;
+}
+
+/**
+ * Each invitation's song, keyed by side. Starts when a guest taps "Tap to Open
+ * Invitation" and loops. AAC (M4A) at 80 kbps; see "Adding the music" in
+ * README.md to re-compress a new file. The music control stays hidden until
+ * the file exists.
+ */
+export const music: Record<InvitationSideId, MusicTrack> = {
+  /** The whole song, about 3 MB. */
+  groom: {
+    src: 'audio/jashn-e-bahaaraa.m4a',
+    title: 'Jashn-e-Bahaaraa',
+    credit: 'Jodhaa Akbar',
+    volume: 0.55,
+  },
+  /** Cut from 8:34 to the end of the Ram Anthem (about 1½ minutes, under 1 MB). */
+  bride: {
+    src: 'audio/hey-ram.m4a',
+    title: 'Hey Ram Hey Ram',
+    credit: 'Ram Anthem',
+    volume: 0.55,
+  },
 };

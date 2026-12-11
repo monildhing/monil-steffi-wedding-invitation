@@ -147,6 +147,11 @@ is waiting for.
   A smaller second number keeps more of the top of the photo visible. To show
   a photo without any cropping, set `fit: 'contain'`.
 - **Captions and alt text** are set in the same file.
+- **Celebration cards** look like pages of a printed invitation: each event's
+  scene (or its photos or video, in arched gold frames) stands under a palace
+  arch with a marigold garland and roses, and its details are centred below. To
+  give one event the plain card instead, add `design: 'standard'` to it in
+  [`src/config/wedding.ts`](src/config/wedding.ts).
 - **After adding photos, run `npm run optimize-images`.** Phone photos are often
   5–10 MB, and guests will be on mobile data. The script resizes them (1800 px
   for photos, 1400 px for artwork), fixes rotation, strips location data and
@@ -196,10 +201,16 @@ event can have one too.
 The music player stays hidden until a music file exists, so there is never a
 button that does nothing.
 
-The song is **Jashn-e-Bahaaraa** (Jodhaa Akbar), saved as
-`src/assets/audio/jashn-e-bahaaraa.m4a`: AAC at 80 kbps, about 3 MB for the
-whole 5-minute song. The original 128 kbps MP3 (5 MB) is kept, unpublished, in
-`image-originals/`.
+Each invitation has its own song:
+
+- **Groom's:** **Jashn-e-Bahaaraa** (Jodhaa Akbar), saved as
+  `src/assets/audio/jashn-e-bahaaraa.m4a`: AAC at 80 kbps, about 3 MB for the
+  whole 5-minute song.
+- **Bride's:** **Hey Ram Hey Ram** (Ram Anthem), from 8:34 to the end, saved as
+  `src/assets/audio/hey-ram.m4a`: AAC at 80 kbps, about 1 MB for 1½ minutes. It
+  fades out over the last 2 seconds so the loop back to 8:34 is smooth.
+
+The original MP3s are kept, unpublished, in `image-originals/`.
 
 To replace or re-compress it, use [ffmpeg](https://ffmpeg.org/). This drops the
 cover art and tags and puts the playback data first, so it starts before it has
@@ -209,6 +220,15 @@ fully downloaded:
 ffmpeg -i "image-originals/Jashn E Bahaaraa Jodhaa Akbar 128 Kbps.mp3" \
   -map 0:a -map_metadata -1 -c:a aac -b:a 80k -ac 2 -movflags +faststart \
   src/assets/audio/jashn-e-bahaaraa.m4a
+```
+
+To start partway through a song, put `-ss` (where to start) before `-i`, and
+fade out the end so the loop is smooth. This is how the bride's song was cut:
+
+```bash
+ffmpeg -ss 8:34 -i "image-originals/Ram Anthem - Hey Ram Hey Ram.mp3" \
+  -map 0:a -map_metadata -1 -af "afade=t=in:d=0.3,afade=t=out:st=93.8:d=2" \
+  -c:a aac -b:a 80k -ac 2 -movflags +faststart src/assets/audio/hey-ram.m4a
 ```
 
 Keep it **under 4 MB**, and keep music out of `public/`: everything there is
@@ -221,7 +241,7 @@ How it behaves:
 - If a guest mutes it, it stays muted for the rest of that visit.
 - It pauses when the guest switches to another app and resumes when they come back.
 
-To use a different song, change `music` in
+To use a different song, change `music.groom` or `music.bride` in
 [`src/config/assets.ts`](src/config/assets.ts) (file, title, credit and volume).
 
 ## Google Sheets RSVP setup

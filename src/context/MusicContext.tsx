@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { music } from '../config/assets';
+import { music as tracks } from '../config/assets';
+import { activeSide } from '../config/side';
 import { resolveAsset } from '../lib/assets';
 
 interface MusicState {
@@ -23,6 +24,9 @@ const MusicContext = createContext<MusicState>({
 });
 
 const MUTE_KEY = 'ms-wedding-music-muted';
+
+/** This invitation's song. */
+export const music = tracks[activeSide.id];
 
 const readMuted = () => {
   try {

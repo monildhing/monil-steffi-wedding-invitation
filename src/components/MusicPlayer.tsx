@@ -1,8 +1,7 @@
 import { AnimatePresence, m } from 'framer-motion';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { music } from '../config/assets';
-import { useMusic } from '../context/MusicContext';
+import { music, useMusic } from '../context/MusicContext';
 
 /**
  * Floating music control: play/pause (with animated equaliser bars) and

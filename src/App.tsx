@@ -15,7 +15,7 @@ import { ScrollHint } from './components/ScrollHint';
 import { SiteHeader } from './components/SiteHeader';
 import { VenueSection } from './components/VenueSection';
 import { WeddingCountdown } from './components/WeddingCountdown';
-import { GlitterBackdrop } from './components/ui/Ambient';
+import { GlitterBackdrop, OpeningBackdrop, PetalShower } from './components/ui/Ambient';
 import { MusicProvider } from './context/MusicContext';
 import { ToastProvider } from './context/ToastContext';
 
@@ -42,6 +42,8 @@ export default function App() {
           <MusicProvider>
             {/* Phone-width column on every screen (see .app-frame in theme.css). */}
             <div className="app-frame">
+              {/* The opening page's glow and mandala, then the glitter, behind every section. */}
+              <OpeningBackdrop className="fixed inset-0 -z-1 mx-auto max-w-(--app-width)" />
               <GlitterBackdrop />
               <AnimatePresence>{!opened && <OpeningEnvelope key="envelope" onOpen={handleOpen} />}</AnimatePresence>
 
@@ -61,6 +63,7 @@ export default function App() {
                     <RsvpContacts />
                   </main>
                   <Footer />
+                  <PetalShower />
                   <MusicPlayer />
                   <ScrollHint />
                 </>

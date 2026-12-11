@@ -58,6 +58,28 @@ export function scallopCircle(n: number, r: number, depth: number, cx = 100, cy 
   return `${d}Z`;
 }
 
+/**
+ * An irregular, smooth-edged circle (a pressed wax seal) of radius ≈ r: `n`
+ * points whose radii vary by up to ±`jitter` (a fraction of r), joined by
+ * curves through their midpoints. The same seed always gives the same shape.
+ */
+export function waxBlob(n: number, r: number, jitter: number, seed: number, cx = 50, cy = 50): string {
+  const rnd = seeded(seed);
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const radius = r * (1 + (rnd() * 2 - 1) * jitter);
+    return [cx + radius * Math.sin(a), cy - radius * Math.cos(a)] as const;
+  });
+  const mid = (i: number) => {
+    const [ax, ay] = pts[i % n];
+    const [bx, by] = pts[(i + 1) % n];
+    return `${f((ax + bx) / 2)} ${f((ay + by) / 2)}`;
+  };
+  let d = `M${mid(n - 1)}`;
+  for (let i = 0; i < n; i++) d += `Q${f(pts[i][0])} ${f(pts[i][1])} ${mid(i)}`;
+  return `${d}Z`;
+}
+
 /** Points along a hanging garland (quadratic sag) from x1 to x2. */
 export function garlandPoints(x1: number, x2: number, y: number, sag: number, count: number): Array<[number, number]> {
   const pts: Array<[number, number]> = [];

@@ -4,7 +4,7 @@ import { activeCoupleNames, activeSide } from '../config/side';
 import { copy, venues, wedding } from '../config/wedding';
 import { Monogram } from './art/Monogram';
 import { CornerFrame, Divider } from './art/Ornaments';
-import { FloatingPetals, GoldParticles } from './ui/Ambient';
+import { GoldParticles } from './ui/Ambient';
 import { Caricature } from './ui/Caricature';
 import { PhotoFrame } from './ui/PhotoFrame';
 import { EASE_ROYAL, Reveal } from './ui/Reveal';
@@ -21,7 +21,6 @@ export function Footer() {
     <footer id="thank-you" aria-labelledby="thanks-title" className="relative overflow-hidden bg-forest text-ivory">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(216,189,145,.18),transparent_60%),radial-gradient(ellipse_at_50%_100%,rgba(100,31,50,.45),transparent_60%)]" />
       <CornerFrame color="#D8BD91" className="w-16 opacity-70 sm:w-28" />
-      <FloatingPetals count={10} seed={11} />
       <GoldParticles count={20} />
 
       <div className="relative mx-auto max-w-3xl px-6 pt-24 pb-12 text-center sm:pt-32">

@@ -42,13 +42,13 @@ export function CalendarIntegration() {
             <Reveal key={day.day} delay={i * 0.1}>
               <div className="h-full rounded-[24px] border border-champagne/30 bg-white/[0.04] p-5 sm:p-7">
                 <p className="font-cinzel text-[0.66rem] font-semibold tracking-[0.32em] text-champagne uppercase">{day.label}</p>
-                <p className="mt-1 font-display text-2xl text-ivory">{formatLongDate(istDate(day.date))}</p>
+                <p className="mt-1 font-display text-[1.65rem] leading-snug font-bold text-ivory sm:text-[1.9rem]">{formatLongDate(istDate(day.date))}</p>
                 <ul className="mt-4 divide-y divide-champagne/20">
                   {activeSide.events
                     .filter((event) => event.day === day.day)
                     .map((event) => (
                       <li key={event.id} className="py-3.5">
-                        <p className="font-cinzel text-[0.68rem] tracking-[0.18em] text-champagne">{formatTime(eventStart(event))}</p>
+                        <p className="font-cinzel text-sm font-bold tracking-[0.14em] text-champagne sm:text-base">{formatTime(eventStart(event))}</p>
                         <p className="font-display text-[1.35rem] leading-tight text-ivory">{event.title}</p>
                       </li>
                     ))}

@@ -55,7 +55,7 @@ export const families: { groom: FamilySide; bride: FamilySide } = {
   },
   bride: {
     title: "The Bride's Family",
-    person: couple.bride.fullName,
+    person: `${couple.bride.fullName} (Neha)`,
     relations: [
       { label: 'Daughter of', names: ['Prabha & Sushil Khatol'] },
       { label: 'Granddaughter of', names: ['Nila Devi Khatol', 'Shyam Lal Ji Khatol'] },
@@ -166,11 +166,22 @@ export interface WeddingEvent {
   venueId: VenueId;
   /** Where the event starts, when different from the venue (Barat). */
   startVenueId?: VenueId;
+  /** A short extra line shown beneath the venue, e.g. a dinner arrangement. */
+  note?: string;
   theme: EventTheme;
   art: EventArtKey;
   caricature?: CaricatureSlot;
   /** Make the card larger and more festive. */
   grand?: boolean;
+  /**
+   * The card's look. Leave it out for the ornate card, like a page of a printed
+   * invitation: its scene under a cusped arch between palace pillars, hung with
+   * a marigold garland and roses, and its details centred below, on a plain
+   * card with a double gold border (components/OrnateEventCard.tsx).
+   * 'standard': the plain card, its artwork above the details (EventCard in
+   * EventSection.tsx).
+   */
+  design?: 'standard';
 }
 
 /**
@@ -338,6 +349,7 @@ export const brideEvents: WeddingEvent[] = [
     description:
       'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner.',
     venueId: 'paradiseBliss',
+    note: 'Special dinner arrangement before 6 PM',
     theme: 'night',
     art: 'sangeet',
     caricature: 'sangeet',

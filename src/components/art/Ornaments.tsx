@@ -48,11 +48,12 @@ export function Divider({ className, color = '#A77B42' }: { className?: string; 
   return (
     <svg viewBox="0 0 240 24" className={className} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id={`${id}-l`} x1="0" x2="1">
+        {/* userSpaceOnUse: a bounding-box gradient on a horizontal line (zero height) is not drawn at all. */}
+        <linearGradient id={`${id}-l`} gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="96" y2="0">
           <stop offset="0" stopColor={color} stopOpacity="0" />
           <stop offset="1" stopColor={color} stopOpacity="1" />
         </linearGradient>
-        <linearGradient id={`${id}-r`} x1="1" x2="0">
+        <linearGradient id={`${id}-r`} gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="144" y2="0">
           <stop offset="0" stopColor={color} stopOpacity="0" />
           <stop offset="1" stopColor={color} stopOpacity="1" />
         </linearGradient>
