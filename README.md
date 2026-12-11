@@ -200,34 +200,30 @@ event can have one too.
 The music player stays hidden until a music file exists, so there is never a
 button that does nothing.
 
-Each invitation has its own song:
+Both invitations play the same song: **Mangal Rang** (Ramayana), from 0:21 to
+the end, saved as `src/assets/audio/mangal-rang.m4a`: AAC at 80 kbps, about
+2.6 MB for 4¼ minutes. It fades out over the last 2 seconds so the loop back to
+0:21 is smooth.
 
-- **Groom's:** **Jashn-e-Bahaaraa** (Jodhaa Akbar), saved as
-  `src/assets/audio/jashn-e-bahaaraa.m4a`: AAC at 80 kbps, about 3 MB for the
-  whole 5-minute song.
-- **Bride's:** **Hey Ram Hey Ram** (Ram Anthem), from 8:34 to the end, saved as
-  `src/assets/audio/hey-ram.m4a`: AAC at 80 kbps, about 1 MB for 1½ minutes. It
-  fades out over the last 2 seconds so the loop back to 8:34 is smooth.
+The original audio, taken from the YouTube video, is kept unpublished as
+`image-originals/Ramayana - Mangal Rang.webm`.
 
-The original MP3s are kept, unpublished, in `image-originals/`.
-
-To replace or re-compress it, use [ffmpeg](https://ffmpeg.org/). This drops the
-cover art and tags and puts the playback data first, so it starts before it has
-fully downloaded:
+To replace or re-compress it, use [ffmpeg](https://ffmpeg.org/). `-ss` (before
+`-i`) is where the song starts; the fade-out starts 2 seconds before the cut
+ends. It also drops the cover art and tags and puts the playback data first, so
+it starts before it has fully downloaded. This is how the song was cut:
 
 ```bash
-ffmpeg -i "image-originals/Jashn E Bahaaraa Jodhaa Akbar 128 Kbps.mp3" \
-  -map 0:a -map_metadata -1 -c:a aac -b:a 80k -ac 2 -movflags +faststart \
-  src/assets/audio/jashn-e-bahaaraa.m4a
+ffmpeg -ss 0:21 -i "image-originals/Ramayana - Mangal Rang.webm" \
+  -map 0:a -map_metadata -1 -af "afade=t=in:d=0.3,afade=t=out:st=249.9:d=2" \
+  -c:a aac -b:a 80k -ac 2 -movflags +faststart src/assets/audio/mangal-rang.m4a
 ```
 
-To start partway through a song, put `-ss` (where to start) before `-i`, and
-fade out the end so the loop is smooth. This is how the bride's song was cut:
+To get the audio of a YouTube video, [yt-dlp](https://github.com/yt-dlp/yt-dlp)
+saves just the sound track:
 
 ```bash
-ffmpeg -ss 8:34 -i "image-originals/Ram Anthem - Hey Ram Hey Ram.mp3" \
-  -map 0:a -map_metadata -1 -af "afade=t=in:d=0.3,afade=t=out:st=93.8:d=2" \
-  -c:a aac -b:a 80k -ac 2 -movflags +faststart src/assets/audio/hey-ram.m4a
+yt-dlp -f bestaudio -o "image-originals/<name>.%(ext)s" "<YouTube link>"
 ```
 
 Keep it **under 4 MB**, and keep music out of `public/`: everything there is
@@ -240,8 +236,10 @@ How it behaves:
 - If a guest mutes it, it stays muted for the rest of that visit.
 - It pauses when the guest switches to another app and resumes when they come back.
 
-To use a different song, change `music.groom` or `music.bride` in
+To use a different song, change `mangalRang` in
 [`src/config/assets.ts`](src/config/assets.ts) (file, title, credit and volume).
+To give each invitation its own song again, set `music.groom` and `music.bride`
+to separate tracks there.
 
 ## Google Sheets RSVP setup
 

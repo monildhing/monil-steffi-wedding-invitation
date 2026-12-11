@@ -177,19 +177,16 @@ export interface MusicTrack {
  * README.md to re-compress a new file. The music control stays hidden until
  * the file exists.
  */
+/** Cut from 0:21 to the end of Mangal Rang (about 4¼ minutes, 2.6 MB). */
+const mangalRang: MusicTrack = {
+  src: 'audio/mangal-rang.m4a',
+  title: 'Mangal Rang',
+  credit: 'Ramayana',
+  volume: 0.55,
+};
+
+/** Both invitations play the same song. */
 export const music: Record<InvitationSideId, MusicTrack> = {
-  /** The whole song, about 3 MB. */
-  groom: {
-    src: 'audio/jashn-e-bahaaraa.m4a',
-    title: 'Jashn-e-Bahaaraa',
-    credit: 'Jodhaa Akbar',
-    volume: 0.55,
-  },
-  /** Cut from 8:34 to the end of the Ram Anthem (about 1½ minutes, under 1 MB). */
-  bride: {
-    src: 'audio/hey-ram.m4a',
-    title: 'Hey Ram Hey Ram',
-    credit: 'Ram Anthem',
-    volume: 0.55,
-  },
+  groom: mangalRang,
+  bride: mangalRang,
 };

@@ -24,8 +24,7 @@ The extension doesn't matter: `couple.webp` or `couple.png` works in place of `c
 | `images/caricatures/closing.svg` | Closing section | Drawn by `node scripts/draw-caricatures.mjs`; or use a transparent PNG / WebP |
 | `images/decorations/ganesha.png` | *Optional.* Replaces the drawn Ganesha | Square, transparent |
 | `images/events/<event>.png` | *Optional.* Replaces an event's drawn artwork (`vinayak-sthapana`, `kalash`, `carnival`, `mayra`, `tilak`, `sangeet`, `barat`) | 4 : 3, transparent |
-| `audio/jashn-e-bahaaraa.m4a` | Background music on the groom's invitation, starts on "Tap to Open Invitation" | M4A (AAC, 80 kbps) or MP3, under 4 MB |
-| `audio/hey-ram.m4a` | Background music on the bride's invitation (from 8:34 of the Ram Anthem) | M4A (AAC, 80 kbps) or MP3, under 4 MB |
+| `audio/mangal-rang.m4a` | Background music on both invitations (Mangal Rang from 0:21), starts on "Tap to Open Invitation" | M4A (AAC, 80 kbps) or MP3, under 4 MB |
 
 ## Keep it light for phones
 
