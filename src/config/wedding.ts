@@ -49,7 +49,7 @@ export const families: { groom: FamilySide; bride: FamilySide } = {
     person: couple.groom.fullName,
     relations: [
       { label: 'Son of', names: ['Azad & Ajay Dhing'] },
-      { label: 'Grandson of', names: ['Late Tara Devi Dhing', 'Late Roshan Lal Dhing'] },
+      { label: 'Grandson of', names: ['Late Tara Devi Ji Dhing', 'Late Roshan Lal Ji Dhing'] },
       { label: 'Great-grandson of', names: ['Late Mohan Bai Ji', 'Late Chogga Lal Ji Dhing'] },
     ],
   },
@@ -58,7 +58,7 @@ export const families: { groom: FamilySide; bride: FamilySide } = {
     person: `${couple.bride.fullName} (Neha)`,
     relations: [
       { label: 'Daughter of', names: ['Prabha & Sushil Khatol'] },
-      { label: 'Granddaughter of', names: ['Nila Devi Khatol', 'Shyam Lal Ji Khatol'] },
+      { label: 'Granddaughter of', names: ['Nila Devi Ji Khatol', 'Shyam Lal Ji Khatol'] },
     ],
   },
 };
@@ -184,7 +184,9 @@ export interface WeddingEvent {
   venueId: VenueId;
   /** Where the event starts, when different from the venue (Barat). */
   startVenueId?: VenueId;
-  /** A short extra line shown beneath the venue, e.g. a dinner arrangement. */
+  /** The meal served, shown as a point beneath the venue, like a subheading ("Lunch"). */
+  meal?: 'Lunch' | 'Dinner';
+  /** A short extra line shown beneath the venue (under the meal, if any), e.g. a dinner arrangement. */
   note?: string;
   theme: EventTheme;
   art: EventArtKey;
@@ -248,6 +250,7 @@ export const events: WeddingEvent[] = [
     description:
       'Let the fun begin! Join us for a day full of masti, laughter, delicious lunch, exciting games, fun stalls and unforgettable memories.',
     venueId: 'paradiseBliss',
+    meal: 'Lunch',
     theme: 'carnival',
     art: 'carnival',
     caricature: 'carnival',
@@ -287,6 +290,7 @@ export const events: WeddingEvent[] = [
     description:
       'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner. Dinner arrangements will also be made before sunset.',
     venueId: 'paradiseBliss',
+    meal: 'Dinner',
     note: 'Special arrangements for dinner before sunset',
     theme: 'night',
     art: 'sangeet',
@@ -303,6 +307,7 @@ export const events: WeddingEvent[] = [
       "The big day is here! Join us as the groom's Barat begins its joyful journey from Yois Hotel, followed by the wedding ceremony, varmala and sacred pheras at Paradise Bliss.",
     venueId: 'paradiseBliss',
     startVenueId: 'yoisHotel',
+    meal: 'Lunch',
     theme: 'royal',
     art: 'barat',
     caricature: 'barat',
@@ -337,6 +342,7 @@ export const brideEvents: WeddingEvent[] = [
     description:
       'Let the fun begin! Join us for a day full of masti, laughter, delicious lunch, exciting games, fun stalls and unforgettable memories.',
     venueId: 'paradiseBliss',
+    meal: 'Lunch',
     theme: 'carnival',
     art: 'carnival',
     caricature: 'carnival',
@@ -375,6 +381,7 @@ export const brideEvents: WeddingEvent[] = [
     description:
       'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner.',
     venueId: 'paradiseBliss',
+    meal: 'Dinner',
     note: 'Special dinner arrangement before 6 PM',
     theme: 'night',
     art: 'sangeet',
@@ -402,6 +409,7 @@ export const brideEvents: WeddingEvent[] = [
     description:
       "The big day is here! Join us in welcoming the groom's Barat to Paradise Bliss, followed by the wedding ceremony, varmala and sacred pheras.",
     venueId: 'paradiseBliss',
+    meal: 'Lunch',
     theme: 'royal',
     art: 'barat',
     caricature: 'barat',
@@ -476,8 +484,16 @@ export interface InvitationSide {
    * 'parentsFirst' as written in `families`, or 'eldersFirst' (great-grandparents, then grandparents, then parents).
    */
   familyOrder: 'parentsFirst' | 'eldersFirst';
-  /** The family inviting the guest, after the countdown: "{hostFamily} invites you to join us for the wedding celebration of {couple}". */
-  hostFamily: string;
+  /**
+   * The first page, above the envelope. 'formal': "Together with our families",
+   * "Monil & Steffi", then "Invite you to celebrate their wedding" (copy.opening).
+   * 'names': just the couple, "Monil Weds Steffi".
+   */
+  opening: 'formal' | 'names';
+  /** Who invites the guest, after the countdown: "{host} {hostInvite} Monil & Steffi". */
+  host: string;
+  /** Follows `host`: "invites you to …" for a family, "invite you to …" for a couple. */
+  hostInvite: string;
   events: WeddingEvent[];
   /** The RSVP page; null hides it until the details are ready. */
   rsvpCard: RsvpCard | null;
@@ -496,7 +512,9 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     order: ['groom', 'bride'],
     // The groom's family lists the elders first: Great-grandson of, Grandson of, then Son of.
     familyOrder: 'eldersFirst',
-    hostFamily: 'Dhing Family',
+    opening: 'names',
+    host: 'Ajay & Azad Dhing',
+    hostInvite: 'invite you to join us for the wedding celebration of',
     events,
     rsvpCard: {
       names: ['Arpita & Ashish Ji Bohra', 'Chinmay Dhing'],
@@ -536,14 +554,14 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
         {
           // No family name: just the names, after the divider.
           members: [
-            'Sajjan Bai Ji',
-            'Prem Lata Ji & Kanak Mal Ji',
-            'Madhu Ji & Subhash Ji',
-            'Rekha Ji & Sunil Ji',
-            'Asha Ji & Suresh Ji',
-            'Hema Ji & Paras Ji',
-            'Shweta Ji & Ritesh Ji',
-            'Surbhi Ji & Prakash Ji',
+            'Sajjan Bai Ji Mehta',
+            'Prem Lata Ji & Kanak Mal Ji Dak',
+            'Madhu Ji & Subhash Ji Pitaliya',
+            'Rekha Ji & Sunil Ji Lasod',
+            'Asha Ji & Suresh Ji Jaroli',
+            'Hema Ji & Paras Ji Fafaria',
+            'Shweta Ji & Ritesh Ji Kothari',
+            'Surbhi Ji & Prakash Ji Dak',
           ],
         },
         {
@@ -566,7 +584,9 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     // The bride's family writes Steffi first everywhere on their invitation.
     order: ['bride', 'groom'],
     familyOrder: 'parentsFirst',
-    hostFamily: 'Khatol Family',
+    opening: 'formal',
+    host: 'Khatol Family',
+    hostInvite: 'invites you to join us for the wedding celebration of',
     events: brideEvents,
     rsvpCard: {
       names: ['Ayushi Khatol'],
@@ -604,6 +624,7 @@ export const copy = {
   /** Shown in Devanagari above the transliteration. */
   invocationDevanagari: '॥ श्री गणेशाय नमः ॥',
 
+  /** The first page; `lead` and `invite` only on a side whose `opening` is 'formal'. */
   opening: {
     lead: 'Together with our families',
     invite: 'Invite you to celebrate their wedding',
@@ -618,8 +639,6 @@ export const copy = {
   couple: {
     eyebrow: 'The Bride & Groom',
     heading: 'Two Hearts, One Beautiful Journey',
-    /** Follows the side's `hostFamily`, after the countdown, leading into the couple's first names (HostInvitation). */
-    invite: 'invites you to join us for the wedding celebration of',
   },
 
   gallery: {

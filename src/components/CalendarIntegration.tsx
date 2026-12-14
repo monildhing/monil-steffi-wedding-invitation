@@ -1,4 +1,4 @@
-import { CalendarHeart } from 'lucide-react';
+import { CalendarHeart, UtensilsCrossed } from 'lucide-react';
 import { activeSide } from '../config/side';
 import { celebrationDays, copy, scheduleOf } from '../config/wedding';
 import { eventStart, formatLongDate, formatTime, istDate } from '../lib/time';
@@ -51,6 +51,12 @@ export function CalendarIntegration() {
                       <li key={event.id} className="py-3.5">
                         <p className="font-cinzel text-sm font-bold tracking-[0.14em] text-champagne sm:text-base">{formatTime(eventStart(event))}</p>
                         <p className="font-display text-[1.35rem] leading-tight text-ivory">{event.title}</p>
+                        {event.meal && (
+                          <p className="mt-1.5 flex items-center gap-2 font-cinzel text-[0.7rem] font-semibold tracking-[0.2em] text-champagne/90 uppercase">
+                            <UtensilsCrossed className="size-3.5 shrink-0" aria-hidden="true" />
+                            {event.meal}
+                          </p>
+                        )}
                       </li>
                     ))}
                 </ul>

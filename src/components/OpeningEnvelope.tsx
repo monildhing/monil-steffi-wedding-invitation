@@ -18,6 +18,8 @@ const GOLD = '#B8955A';
 const SEAL_EDGE = waxBlob(15, 44, 0.055, 11);
 /** First names in this invitation's order: Monil first on the groom's, Steffi first on the bride's. */
 const [FIRST_NAME, SECOND_NAME] = activeSide.order.map((partner) => couple[partner].firstName);
+/** "Together with our families … Invite you to celebrate their wedding" around the names, or just "Monil Weds Steffi" (the groom's). */
+const FORMAL = activeSide.opening === 'formal';
 
 /**
  * Section 1 — the opening invitation. An ivory envelope sealed in crimson wax
@@ -94,20 +96,30 @@ export function OpeningEnvelope({ onOpen }: { onOpen: () => void }) {
           <GoldSprig className="w-[clamp(46px,15*var(--vw),70px)]" />
         </m.div>
 
-        <m.p {...fadeUp(1.7)} className="mt-[2svh] font-cinzel text-[0.66rem] font-medium tracking-[0.26em] text-ink/80 uppercase">
-          {copy.opening.lead}
-        </m.p>
-        <m.h1 {...fadeUp(1.85)} className="mt-1 font-display text-[clamp(2.1rem,6.4svh,3.5rem)] leading-[1.05] font-medium text-crimson">
+        {FORMAL && (
+          <m.p {...fadeUp(1.7)} className="mt-[2svh] font-cinzel text-[0.66rem] font-medium tracking-[0.26em] text-ink/80 uppercase">
+            {copy.opening.lead}
+          </m.p>
+        )}
+        <m.h1
+          {...fadeUp(1.85)}
+          className={`font-display leading-[1.05] font-medium text-crimson ${
+            // (one line, sized down on a narrow phone to fit the longer "Weds")
+            FORMAL ? 'mt-1 text-[clamp(2.1rem,6.4svh,3.5rem)]' : 'mt-[2svh] text-[min(clamp(2.1rem,6.4svh,3.5rem),10.5*var(--vw))] whitespace-nowrap'
+          }`}
+        >
           {FIRST_NAME}
-          <span className="text-gold-foil mx-2 font-script text-[1.05em] font-normal">&amp;</span>
+          <span className="text-gold-foil mx-2 font-script text-[1.05em] font-normal">{FORMAL ? '&' : 'Weds'}</span>
           {SECOND_NAME}
         </m.h1>
         <m.div {...fadeUp(1.95)} className="mt-[0.6svh]">
           <Divider color={GOLD} className="h-5 w-[min(62*var(--vw),280px)]" />
         </m.div>
-        <m.p {...fadeUp(2)} className="mt-[0.4svh] font-display text-[clamp(1.05rem,2.6svh,1.3rem)] text-brown italic">
-          {copy.opening.invite}
-        </m.p>
+        {FORMAL && (
+          <m.p {...fadeUp(2)} className="mt-[0.4svh] font-display text-[clamp(1.05rem,2.6svh,1.3rem)] text-brown italic">
+            {copy.opening.invite}
+          </m.p>
+        )}
 
         {/* ── Envelope ─────────────────────────────────────────────── */}
         <div className="relative mt-[2.8svh] w-[min(78*var(--vw),350px,calc((100svh-420px)*1.5))] min-w-[220px] [@media(max-height:760px)]:w-[min(64*var(--vw),calc((100svh-430px)*1.5))]">

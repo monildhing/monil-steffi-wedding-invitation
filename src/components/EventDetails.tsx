@@ -58,10 +58,16 @@ export function EventFacts({ event, dark = false, className = '' }: { event: Wed
           </a>
         )}
       </li>
-      {event.note && (
+      {(event.meal || event.note) && (
         <li className="flex items-start gap-3">
           <UtensilsCrossed className={`mt-0.5 size-4 shrink-0 ${icon}`} aria-hidden="true" />
-          <span>{event.note}</span>
+          <span className="space-y-0.5">
+            {/* the meal reads like a subheading; any arrangement note sits beneath it */}
+            {event.meal && (
+              <span className={`block font-semibold tracking-wide ${dark ? 'text-champagne' : 'text-maroon'}`}>{event.meal}</span>
+            )}
+            {event.note && <span className={`block ${event.meal ? 'text-[0.85em] opacity-80' : ''}`}>{event.note}</span>}
+          </span>
         </li>
       )}
     </ul>

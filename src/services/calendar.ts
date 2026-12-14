@@ -110,7 +110,7 @@ export function eventLocation(event: WeddingEvent): string {
 export function eventDescription(event: WeddingEvent, siteUrl?: string): string {
   const venue = venues[event.venueId];
   const lines = [event.description, ''];
-  if (event.note) lines.push(event.note, '');
+  if (event.meal || event.note) lines.push([event.meal, event.note].filter(Boolean).join(' · '), '');
   if (event.startVenueId) {
     const start = venues[event.startVenueId];
     lines.push(`Starts from: ${start.name}, ${start.city}`, `Map: ${start.mapsUrl}`, '');
