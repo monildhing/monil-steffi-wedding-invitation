@@ -550,7 +550,7 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
           // The children of the family.
           relation: 'Little Hearts, Big Love',
           inline: true,
-          members: ['Saurabh' , 'Rahul', 'Ritik', 'Kavyansh' ,'Poshitat' , 'Darshita', 'Kimaya' , 'Kanika', 'Niyati' , 'Ayansh'],
+          members: ['Saurabh' , 'Rahul', 'Ritik', 'Kavyansh' ,'Poshita' , 'Darshita', 'Kimaya' , 'Kanika', 'Niyati' , 'Ayansh'],
         },
       ],
       // No contact numbers yet for the groom's side; the "For any queries" block stays hidden while this is empty.
