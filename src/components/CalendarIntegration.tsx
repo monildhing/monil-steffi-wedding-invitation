@@ -1,6 +1,6 @@
 import { CalendarHeart } from 'lucide-react';
 import { activeSide } from '../config/side';
-import { celebrationDays, copy } from '../config/wedding';
+import { celebrationDays, copy, scheduleOf } from '../config/wedding';
 import { eventStart, formatLongDate, formatTime, istDate } from '../lib/time';
 import { ALL_EVENTS_FILE } from '../services/calendar';
 import { calendarFileUrl } from './AddToCalendar';
@@ -44,7 +44,8 @@ export function CalendarIntegration() {
                 <p className="font-cinzel text-[0.66rem] font-semibold tracking-[0.32em] text-champagne uppercase">{day.label}</p>
                 <p className="mt-1 font-display text-[1.65rem] leading-snug font-bold text-ivory sm:text-[1.9rem]">{formatLongDate(istDate(day.date))}</p>
                 <ul className="mt-4 divide-y divide-champagne/20">
-                  {activeSide.events
+                  {/* one line per ritual, in time order (rituals that share a card each keep their own time) */}
+                  {scheduleOf(activeSide.events)
                     .filter((event) => event.day === day.day)
                     .map((event) => (
                       <li key={event.id} className="py-3.5">

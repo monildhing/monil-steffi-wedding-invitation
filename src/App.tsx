@@ -6,6 +6,7 @@ import { EventSection } from './components/EventSection';
 import { FamilyDetails } from './components/FamilyDetails';
 import { Footer } from './components/Footer';
 import { GaneshBlessing } from './components/GaneshBlessing';
+import { HostInvitation } from './components/HostInvitation';
 import { MusicPlayer } from './components/MusicPlayer';
 import { OpeningEnvelope } from './components/OpeningEnvelope';
 import { PhotoGallery } from './components/PhotoGallery';
@@ -56,6 +57,7 @@ export default function App() {
                     <PhotoGallery />
                     <FamilyDetails />
                     <WeddingCountdown />
+                    <HostInvitation />
                     <EventSection />
                     <VenueSection />
                     <CalendarIntegration />

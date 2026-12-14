@@ -11,7 +11,7 @@ import { EASE_ROYAL, Reveal } from './ui/Reveal';
 
 /**
  * Section 9 — the closing "With Love" thank-you and the page footer.
- * On an invitation with `familiesSignoff` (the bride's), a family's own
+ * On an invitation with `familiesSignoff` (both sides set one), a family's own
  * "With Love" comes last, after the couple's sign-off.
  */
 export function Footer() {

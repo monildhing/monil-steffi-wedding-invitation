@@ -152,6 +152,17 @@ export type EventArtKey = 'vinayak' | 'kalash' | 'carnival' | 'mayra' | 'tilak' 
 /** Named caricature slots (see config/assets.ts). */
 export type CaricatureSlot = 'couple' | 'carnival' | 'mayra' | 'sangeet' | 'barat' | 'closing';
 
+/** One of the rituals that share a card (`WeddingEvent.rituals`). */
+export interface Ritual {
+  /** Also its calendar file name and calendar UID. */
+  id: string;
+  title: string;
+  /** 24-hour start time in IST, HH:MM. */
+  time: string;
+  /** Written to its calendar entry (the card shows the card's own description). */
+  description: string;
+}
+
 export interface WeddingEvent {
   /** Stable id — also the calendar file name and calendar UID. */
   id: string;
@@ -162,6 +173,13 @@ export interface WeddingEvent {
   /** 24-hour start time in IST, HH:MM. No end times are published. */
   time: string;
   description: string;
+  /**
+   * Two or more rituals shown together on this one card, each with its own
+   * time (the card's `time` is the first one's). Each ritual keeps its own
+   * calendar entry and its own line in the Save the Date schedule; it takes
+   * its date, venue and the rest from the card.
+   */
+  rituals?: Ritual[];
   /** Where the event takes place. */
   venueId: VenueId;
   /** Where the event starts, when different from the venue (Barat). */
@@ -185,35 +203,41 @@ export interface WeddingEvent {
 }
 
 /**
- * The GROOM'S invitation: his family's seven celebrations, in order.
+ * The GROOM'S invitation: his family's seven celebrations on six cards, in
+ * order. Vinayak Sthapana and Kalash share the first card.
  * (The bride's list is `brideEvents` below; see `invitationSides`.)
  * Assumption: every 23 January event is held at Paradise Bliss. If any event
  * moves, change its `venueId` (add a new venue above if needed).
  */
 export const events: WeddingEvent[] = [
   {
-    id: 'vinayak-sthapana',
-    title: 'Vinayak Sthapana',
+    id: 'vinayak-sthapana-kalash',
+    title: 'Vinayak Sthapana & Kalash',
     day: 1,
     date: '2027-01-23',
     time: '09:15',
     description:
-      'Beginning our celebrations with the blessings of Lord Ganesha. Join us for the sacred Vinayak Sthapana ceremony.',
+      'Our celebrations begin with the blessings of Lord Ganesha at the sacred Vinayak Sthapana, followed by the Kalash ceremony, as the women of the family come together in a beautiful tradition.',
+    rituals: [
+      {
+        // (The ids are the ones these entries always had, so calendars that already hold them update in place.)
+        id: 'vinayak-sthapana',
+        title: 'Vinayak Sthapana',
+        time: '09:15',
+        description:
+          'Beginning our celebrations with the blessings of Lord Ganesha. Join us for the sacred Vinayak Sthapana ceremony.',
+      },
+      {
+        id: 'kalash',
+        title: 'Kalash',
+        time: '10:00',
+        description:
+          'A beautiful traditional celebration as the women of the family come together for the Kalash ceremony.',
+      },
+    ],
     venueId: 'paradiseBliss',
     theme: 'saffron',
     art: 'vinayak',
-  },
-  {
-    id: 'kalash',
-    title: 'Kalash',
-    day: 1,
-    date: '2027-01-23',
-    time: '10:00',
-    description:
-      'A beautiful traditional celebration as the women of the family come together for the Kalash ceremony.',
-    venueId: 'paradiseBliss',
-    theme: 'kumkum',
-    art: 'kalash',
   },
   {
     id: 'carnival',
@@ -229,13 +253,14 @@ export const events: WeddingEvent[] = [
     caricature: 'carnival',
   },
   {
+    // (Keeps its old id, so calendars that already hold this entry update in place.)
     id: 'mayra',
-    title: 'Mayra',
+    title: 'Battisi & Mayra',
     day: 1,
     date: '2027-01-23',
     time: '15:15',
     description:
-      'An auspicious family celebration. We warmly invite Mama and the entire maternal family to join us for this special Mayra ceremony.',
+      'An auspicious family celebration. We warmly invite Mama and the entire maternal family to join us for the special Battisi & Mayra ceremonies.',
     venueId: 'paradiseBliss',
     theme: 'forest',
     art: 'mayra',
@@ -262,6 +287,7 @@ export const events: WeddingEvent[] = [
     description:
       'An evening filled with music, dance, laughter and celebration! Join us as our loved ones take the stage with special dance performances to celebrate the bride and groom, followed by a delightful dinner. Dinner arrangements will also be made before sunset.',
     venueId: 'paradiseBliss',
+    note: 'Special arrangements for dinner before sunset',
     theme: 'night',
     art: 'sangeet',
     caricature: 'sangeet',
@@ -383,6 +409,17 @@ export const brideEvents: WeddingEvent[] = [
   },
 ];
 
+/**
+ * A list's celebrations one ritual at a time, in time order: a card that
+ * holds several rituals becomes one entry for each. Used for calendar files
+ * and the Save the Date schedule; the celebration cards use the list itself.
+ */
+export function scheduleOf(list: WeddingEvent[]): WeddingEvent[] {
+  return list
+    .flatMap(({ rituals, ...event }) => (rituals ? rituals.map((ritual) => ({ ...event, ...ritual })) : [event]))
+    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
+}
+
 /* ─── The two invitations: groom's and bride's ───────────────────────────── */
 
 /**
@@ -404,14 +441,16 @@ export interface RsvpContact {
 }
 
 export interface BlessingFamily {
-  /** e.g. "Khatol Family" */
-  name: string;
+  /** e.g. "Khatol Family". Leave it out for a group of members with no family name: they're listed without an "& All …" line. */
+  name?: string;
   /** Shown under the name, e.g. "Nanihal" (or above the members, e.g. "Maternal Family") */
   relation?: string;
   /** Shown in brackets, e.g. "Bikaner, Jaipur" */
   place?: string;
   /** Family members named one by one, e.g. "Bhagwati Lal & Sarita Devi"; then "& All {name}" closes the list. */
   members?: string[];
+  /** Lets short names (e.g. the children's) share lines, centred, instead of one per line. */
+  inline?: boolean;
 }
 
 /** The RSVP page, set like the last page of a printed card. */
@@ -437,6 +476,8 @@ export interface InvitationSide {
    * 'parentsFirst' as written in `families`, or 'eldersFirst' (great-grandparents, then grandparents, then parents).
    */
   familyOrder: 'parentsFirst' | 'eldersFirst';
+  /** The family inviting the guest, after the countdown: "{hostFamily} invites you to join us for the wedding celebration of {couple}". */
+  hostFamily: string;
   events: WeddingEvent[];
   /** The RSVP page; null hides it until the details are ready. */
   rsvpCard: RsvpCard | null;
@@ -455,9 +496,10 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     order: ['groom', 'bride'],
     // The groom's family lists the elders first: Great-grandson of, Grandson of, then Son of.
     familyOrder: 'eldersFirst',
+    hostFamily: 'Dhing Family',
     events,
     rsvpCard: {
-      names: ['Aripta Ashish Bohra', 'Chinmay Dhing'],
+      names: ['Arpita & Ashish Ji Bohra', 'Chinmay Dhing'],
       blessings: [
         {
           name: 'Dhing Family',
@@ -491,11 +533,31 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
             'Preet Ji',
           ],
         },
+        {
+          // No family name: just the names, after the divider.
+          members: [
+            'Sagan Bai Ji',
+            'Prem Lata Ji & Kanak Mal Ji',
+            'Madhu Ji & Subhash Ji',
+            'Rekha Ji & Sunil Ji',
+            'Asha Ji & Suresh Ji',
+            'Hema Ji & Paras Ji',
+            'Shweta Ji & Ritesh Ji',
+            'Surbhi Ji & Prakash Ji',
+          ],
+        },
+        {
+          // The children of the family.
+          relation: 'Little Hearts, Big Love',
+          inline: true,
+          members: ['Rahul', 'Ritik', 'Poshitat', 'Kimaya', 'Kavyansh', 'Darshita', 'Kanika', 'Ayansh'],
+        },
       ],
       // No contact numbers yet for the groom's side; the "For any queries" block stays hidden while this is empty.
       contacts: [],
     },
-    familiesSignoff: null,
+    // Ends with the family's own "With Love", below the couple's closing photo and sign-off.
+    familiesSignoff: 'Dhing Family',
   },
   bride: {
     id: 'bride',
@@ -504,6 +566,7 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     // The bride's family writes Steffi first everywhere on their invitation.
     order: ['bride', 'groom'],
     familyOrder: 'parentsFirst',
+    hostFamily: 'Khatol Family',
     events: brideEvents,
     rsvpCard: {
       names: ['Ayushi Khatol'],
@@ -555,6 +618,8 @@ export const copy = {
   couple: {
     eyebrow: 'The Bride & Groom',
     heading: 'Two Hearts, One Beautiful Journey',
+    /** Follows the side's `hostFamily`, after the countdown, leading into the couple's first names (HostInvitation). */
+    invite: 'invites you to join us for the wedding celebration of',
   },
 
   gallery: {

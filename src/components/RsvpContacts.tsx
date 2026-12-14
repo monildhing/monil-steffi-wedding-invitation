@@ -49,7 +49,7 @@ export function RsvpContacts() {
             <p className="mt-6 font-display text-lg text-gold-deep italic">{copy.rsvpCard.blessings}</p>
             <ul className="mt-4 space-y-5">
               {card.blessings.map((family, index) => (
-                <li key={family.name}>
+                <li key={family.name ?? index}>
                   {index > 0 && <span aria-hidden="true" className="mx-auto mb-5 block size-1.5 rotate-45 bg-gold/70" />}
                   <Family family={family} />
                 </li>
@@ -81,12 +81,12 @@ function Family({ family }: { family: BlessingFamily }) {
     <p className="font-cinzel text-[0.68rem] font-semibold tracking-[0.3em] text-gold-deep uppercase">{family.relation}</p>
   );
 
-  // A family named member by member: label on top, the names, then "& All Dhing Family".
+  // A family named member by member: label on top, the names, then "& All Dhing Family" (left out when it has no name).
   if (family.members?.length) {
     return (
       <>
         {relation}
-        <ul className={`space-y-1 ${relation ? 'mt-3' : ''}`}>
+        <ul className={`${family.inline ? 'flex flex-wrap justify-center gap-x-4 gap-y-1' : 'space-y-1'} ${relation ? 'mt-3' : ''}`}>
           {family.members.map((member) => (
             <li key={member} className="font-display text-[1.2rem] leading-snug text-ink">
               {/* On a narrow phone a couple wraps at the "&", never inside a name. */}
@@ -99,7 +99,7 @@ function Family({ family }: { family: BlessingFamily }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 font-display text-[1.5rem] leading-snug font-medium text-maroon">{copy.rsvpCard.allOf(family.name)}</p>
+        {family.name && <p className="mt-3 font-display text-[1.5rem] leading-snug font-medium text-maroon">{copy.rsvpCard.allOf(family.name)}</p>}
         {family.place && <p className="mt-1 font-display text-[1.15rem] text-brown italic">({family.place})</p>}
       </>
     );

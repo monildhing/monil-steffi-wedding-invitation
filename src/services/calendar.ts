@@ -14,6 +14,7 @@
 import {
   coupleNames,
   invitationSides,
+  scheduleOf,
   venues,
   TIME_ZONE,
   type InvitationSide,
@@ -155,8 +156,12 @@ function vevent(event: WeddingEvent, dtstamp: string, siteUrl?: string, side: In
   return lines;
 }
 
-/** Build a complete VCALENDAR document for one or more events. */
-export function buildCalendar(list: WeddingEvent[], options: CalendarOptions = {}): string {
+/**
+ * Build a complete VCALENDAR document for one or more events. A card that
+ * holds several rituals gives one entry for each, at its own time.
+ */
+export function buildCalendar(cards: WeddingEvent[], options: CalendarOptions = {}): string {
+  const list = scheduleOf(cards);
   const dtstamp = utcStamp(options.dtstamp ?? new Date());
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:${PRODID}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   if (list.length > 1) lines.push(`X-WR-CALNAME:${escapeText(calendarName(options.side ?? 'groom'))}`, `X-WR-TIMEZONE:${TIME_ZONE}`);
@@ -174,8 +179,9 @@ export interface CalendarFile {
 
 /**
  * Every calendar file the site offers, for both invitations: all of a side's
- * events in one file, plus one file per event. `siteUrl` is the site root;
- * each side's events link back to its own page.
+ * events in one file, plus one file per event (a ritual that shares a card
+ * still gets its own file). `siteUrl` is the site root; each side's events
+ * link back to its own page.
  */
 export function calendarFiles(options: CalendarOptions = {}): CalendarFile[] {
   return Object.values(invitationSides).flatMap((side) => {
@@ -186,7 +192,7 @@ export function calendarFiles(options: CalendarOptions = {}): CalendarFile[] {
     };
     return [
       { fileName: sideFileName(side, ALL_EVENTS_FILE), content: buildCalendar(side.events, sideOptions) },
-      ...side.events.map((event) => ({
+      ...scheduleOf(side.events).map((event) => ({
         fileName: sideFileName(side, eventFileName(event)),
         content: buildCalendar([event], sideOptions),
       })),
@@ -196,7 +202,7 @@ export function calendarFiles(options: CalendarOptions = {}): CalendarFile[] {
 
 /* ─── Google Calendar ────────────────────────────────────────────────────── */
 
-/** "Add to Google Calendar" link — the most reliable option on Android. */
+/** "Add to Google Calendar" link — the most reliable option on Android. Give it one entry of `scheduleOf`, not a card holding several rituals. */
 export function googleCalendarUrl(event: WeddingEvent, siteUrl?: string, side: InvitationSideId = 'groom'): string {
   const start = utcStamp(eventStart(event));
   const params = new URLSearchParams({

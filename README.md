@@ -76,8 +76,10 @@ Components never hard-code wedding details, so this is the only file you edit:
 - `venues`: Paradise Bliss and Yois Hotel, with their Google Maps links
 - `wedding`: dates label, countdown target (`2027-01-23T09:15:00+05:30`) and when
   the "thank you" message replaces the countdown
-- `events`: the groom's seven celebrations, in order. Each has a title, date,
-  time, description, venue and colour theme.
+- `events`: the groom's seven celebrations on six cards, in order. Each has a
+  title, date, time, description, venue and colour theme. Vinayak Sthapana and
+  Kalash share the first card: its `rituals` list gives each one's own time
+  (shown on the card) and its own calendar entry.
 - `brideEvents`: the bride's seven celebrations, in the same format
 - `invitationSides`: what differs between the groom's and bride's invitations:
   which list of celebrations, and the RSVP page (see below)

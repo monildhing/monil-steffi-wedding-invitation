@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { events, wedding } from '../config/wedding';
+import { events, scheduleOf, wedding } from '../config/wedding';
 import { eventStart, formatLongDate, formatTime, getCountdown, getPhase, istDate } from './time';
 
 describe('IST formatting', () => {
   it('formats event times in India Standard Time', () => {
-    expect(events.map((e) => formatTime(eventStart(e)))).toEqual([
+    expect(scheduleOf(events).map((e) => formatTime(eventStart(e)))).toEqual([
       '9:15 AM',
       '10:00 AM',
       '11:15 AM',

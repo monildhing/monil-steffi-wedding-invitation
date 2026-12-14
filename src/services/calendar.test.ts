@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brideEvents, events } from '../config/wedding';
+import { brideEvents, events, scheduleOf } from '../config/wedding';
 import { ALL_EVENTS_FILE, buildCalendar, calendarFiles, escapeText, foldLine, googleCalendarUrl } from './calendar';
 
 const STAMP = new Date('2026-12-01T00:00:00Z');
@@ -62,11 +62,51 @@ describe('iCalendar output', () => {
     expect(names[0]).toBe(ALL_EVENTS_FILE);
     expect(names).toContain(`bride/${ALL_EVENTS_FILE}`);
     expect(names).toContain('bride/sangeet.ics');
-    expect(files).toHaveLength(events.length + 1 + brideEvents.length + 1);
+    expect(files).toHaveLength(scheduleOf(events).length + 1 + brideEvents.length + 1);
     expect(new Set(names).size).toBe(names.length);
     for (const file of files.filter((f) => !f.fileName.endsWith(ALL_EVENTS_FILE))) {
       expect(file.content.match(/BEGIN:VEVENT/g)).toHaveLength(1);
     }
+  });
+});
+
+describe('rituals that share a card', () => {
+  const card = events[0];
+  const files = calendarFiles({ dtstamp: STAMP });
+  const groom = unfold(files.find((f) => f.fileName === ALL_EVENTS_FILE)!.content);
+
+  it('shows Vinayak Sthapana and Kalash on one card, starting at the first ritual', () => {
+    expect(card.title).toBe('Vinayak Sthapana & Kalash');
+    expect(card.rituals?.map((ritual) => [ritual.title, ritual.time])).toEqual([
+      ['Vinayak Sthapana', '09:15'],
+      ['Kalash', '10:00'],
+    ]);
+    expect(card.time).toBe(card.rituals?.[0].time);
+    expect(events).toHaveLength(6);
+    expect(events.map((event) => event.id)).toContain('tilak');
+  });
+
+  it('keeps a calendar entry, file and UID for each ritual', () => {
+    expect(scheduleOf(events)).toHaveLength(7);
+    expect(groom).toContain('UID:vinayak-sthapana-20270123@');
+    expect(groom).toContain('UID:kalash-20270123@');
+    expect(groom).toContain("SUMMARY:Kalash · Monil & Steffi's Wedding");
+    expect(groom).not.toContain('Vinayak Sthapana & Kalash');
+    const kalash = files.find((f) => f.fileName === 'kalash.ics')!.content;
+    expect(kalash).toContain('DTSTART;TZID=Asia/Kolkata:20270123T100000');
+    expect(files.map((f) => f.fileName)).not.toContain(`${card.id}.ics`);
+  });
+
+  it('lists the rituals in time order among the other celebrations', () => {
+    expect(scheduleOf(events).map((event) => event.id)).toEqual([
+      'vinayak-sthapana',
+      'kalash',
+      'carnival',
+      'mayra',
+      'tilak',
+      'sangeet-reception',
+      'barat',
+    ]);
   });
 });
 
@@ -125,7 +165,7 @@ describe('helpers', () => {
   });
 
   it('builds a Google Calendar link in UTC with the same start and end', () => {
-    const url = new URL(googleCalendarUrl(events[0]));
+    const url = new URL(googleCalendarUrl(scheduleOf(events)[0]));
     expect(url.searchParams.get('dates')).toBe('20270123T034500Z/20270123T034500Z');
     expect(url.searchParams.get('ctz')).toBe('Asia/Kolkata');
     expect(url.searchParams.get('text')).toContain('Vinayak Sthapana');

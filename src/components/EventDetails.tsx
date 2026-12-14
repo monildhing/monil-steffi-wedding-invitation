@@ -12,6 +12,10 @@ export function EventFacts({ event, dark = false, className = '' }: { event: Wed
   const venue = venues[event.venueId];
   const startVenue = event.startVenueId ? venues[event.startVenueId] : null;
   const icon = dark ? 'text-champagne' : 'text-gold';
+  /** A card that holds several rituals lists each one's time and name. */
+  const times = event.rituals
+    ? event.rituals.map((ritual) => ({ title: ritual.title, start: eventStart({ date: event.date, time: ritual.time }) }))
+    : [{ title: '', start }];
 
   return (
     <ul className={`space-y-2.5 ${dark ? 'text-cream/90' : 'text-ink/85'} ${className}`}>
@@ -19,10 +23,16 @@ export function EventFacts({ event, dark = false, className = '' }: { event: Wed
         <CalendarDays className={`size-4 shrink-0 ${icon}`} aria-hidden="true" />
         <span>{formatLongDate(start)}</span>
       </li>
-      <li className="flex items-center gap-3">
-        <Clock className={`size-4 shrink-0 ${icon}`} aria-hidden="true" />
-        <span>
-          <time dateTime={start.toISOString()}>{formatTime(start)}</time> <span className="text-xs tracking-wide opacity-70">IST</span>
+      <li className={`flex gap-3 ${times.length > 1 ? 'items-start' : 'items-center'}`}>
+        <Clock className={`size-4 shrink-0 ${icon} ${times.length > 1 ? 'mt-0.5' : ''}`} aria-hidden="true" />
+        <span className="space-y-1">
+          {times.map(({ title, start: time }) => (
+            <span key={time.toISOString()} className="block">
+              <time dateTime={time.toISOString()}>{formatTime(time)}</time> <span className="text-xs tracking-wide opacity-70">IST</span>
+              {/* (the name stays whole, wrapping below the time on a narrow screen) */}
+              {title && <> <span className="opacity-60">·</span> <span className="whitespace-nowrap">{title}</span></>}
+            </span>
+          ))}
         </span>
       </li>
       <li className="flex items-start gap-3">

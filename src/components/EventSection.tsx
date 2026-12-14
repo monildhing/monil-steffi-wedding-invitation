@@ -18,7 +18,7 @@ import { SectionHeading } from './ui/SectionHeading';
 /** This invitation's celebrations (the groom's or the bride's list). */
 const events = activeSide.events;
 
-/** Section 5 — the seven celebrations across two days, as a numbered timeline. */
+/** Section 5 — the celebrations across two days, one card each, as a numbered timeline. */
 export function EventSection() {
   return (
     <section id="celebrations" aria-labelledby="celebrations-title" className="section overflow-hidden">
