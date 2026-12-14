@@ -645,7 +645,7 @@ export const copy = {
   },
 
   events: {
-    eyebrow: 'Join Us For',
+    /** Not shown: names the section for screen readers (the invitation line above says it). */
     heading: 'Wedding Celebrations',
     intro: 'Two days of rituals, music, laughter and love, in the City of Lakes.',
   },

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { gallery, type GalleryPhoto } from '../config/assets';
+import { activeSide } from '../config/side';
 import { copy } from '../config/wedding';
 import { resolveAsset, resolveThumb } from '../lib/assets';
 import { EASE_ROYAL } from './ui/Reveal';
@@ -22,8 +23,9 @@ const SPAN: Record<GalleryPhoto['size'], string> = {
   small: '',
 };
 
-/** Photos whose file exists, with their full-size and grid URLs. */
+/** This invitation's photos whose file exists, with their full-size and grid URLs. */
 const photos: Photo[] = gallery.flatMap((photo) => {
+  if (photo.sides && !photo.sides.includes(activeSide.id)) return [];
   const full = resolveAsset(photo.src);
   return full ? [{ ...photo, full, thumb: resolveThumb(photo.src) ?? full }] : [];
 });

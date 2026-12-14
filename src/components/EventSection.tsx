@@ -13,7 +13,6 @@ import { Divider, LotusMark } from './art/Ornaments';
 import { StringLights } from './art/Motifs';
 import { Caricature } from './ui/Caricature';
 import { EASE_ROYAL, Reveal } from './ui/Reveal';
-import { SectionHeading } from './ui/SectionHeading';
 
 /** This invitation's celebrations (the groom's or the bride's list). */
 const events = activeSide.events;
@@ -21,10 +20,13 @@ const events = activeSide.events;
 /** Section 5 — the celebrations across two days, one card each, as a numbered timeline. */
 export function EventSection() {
   return (
-    <section id="celebrations" aria-labelledby="celebrations-title" className="section overflow-hidden">
-      <SectionHeading id="celebrations-title" eyebrow={copy.events.eyebrow} title={copy.events.heading}>
-        {copy.events.intro}
-      </SectionHeading>
+    // No visible heading: the invitation line just above (HostInvitation) already says "join us for the wedding celebration of …".
+    <section id="celebrations" aria-label={copy.events.heading} className="section overflow-hidden !pt-6">
+      <Reveal>
+        <p className="mx-auto max-w-xl text-center font-display text-[1.2rem] leading-relaxed text-brown italic sm:text-[1.35rem]">
+          {copy.events.intro}
+        </p>
+      </Reveal>
 
       {celebrationDays.map((day) => (
         <div key={day.day} className="mt-14 sm:mt-24">

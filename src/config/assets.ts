@@ -52,6 +52,8 @@ export interface GalleryPhoto extends ImageAsset {
    * two rows (portrait photos), "small" is one column and one row (landscape).
    */
   size: 'wide' | 'tall' | 'small';
+  /** The invitations it appears on; leave it out for both. */
+  sides?: InvitationSideId[];
 }
 
 /**
@@ -65,8 +67,9 @@ export const gallery: GalleryPhoto[] = [
   { src: 'images/gallery/painted-gateway.webp', alt: 'Monil and Steffi walking hand in hand past a painted gateway', size: 'tall', focus: '50% 60%' },
   { src: 'images/gallery/painted-walls.webp', alt: 'Monil and Steffi smiling in front of colourful painted walls', size: 'small', focus: '45% 40%' },
   { src: 'images/gallery/mehndi-prayer.webp', alt: 'Hands with bridal mehndi folded in prayer', size: 'small', focus: '45% 50%' },
-  { src: 'images/gallery/hawa-mahal.webp', alt: 'Monil and Steffi walking in front of Hawa Mahal', size: 'tall', focus: '50% 65%' },
-  { src: 'images/gallery/painted-courtyard.webp', alt: 'Monil and Steffi holding hands in a painted courtyard', size: 'tall', focus: '50% 70%' },
+  // The last two are on the bride's invitation only.
+  { src: 'images/gallery/hawa-mahal.webp', alt: 'Monil and Steffi walking in front of Hawa Mahal', size: 'tall', focus: '50% 65%', sides: ['bride'] },
+  { src: 'images/gallery/painted-courtyard.webp', alt: 'Monil and Steffi holding hands in a painted courtyard', size: 'tall', focus: '50% 70%', sides: ['bride'] },
 ];
 
 /* ─── Event videos ───────────────────────────────────────────────────────── */
