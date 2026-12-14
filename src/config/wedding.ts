@@ -536,7 +536,7 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
         {
           // No family name: just the names, after the divider.
           members: [
-            'Sagan Bai Ji',
+            'Sajjan Bai Ji',
             'Prem Lata Ji & Kanak Mal Ji',
             'Madhu Ji & Subhash Ji',
             'Rekha Ji & Sunil Ji',
@@ -550,7 +550,7 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
           // The children of the family.
           relation: 'Little Hearts, Big Love',
           inline: true,
-          members: ['Rahul', 'Ritik', 'Poshitat', 'Kimaya', 'Kavyansh', 'Darshita', 'Kanika', 'Ayansh'],
+          members: ['Saurabh' , 'Rahul', 'Ritik', 'Kavyansh' ,'Poshitat' , 'Darshita', 'Kimaya' , 'Kanika', 'Niyati' , 'Ayansh'],
         },
       ],
       // No contact numbers yet for the groom's side; the "For any queries" block stays hidden while this is empty.
