@@ -548,8 +548,8 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
             'Nirmal Ji & Kiran Ji',
             'Jayantilal Ji & Chandan Bala Ji',
             'Arvind Ji & Lt. Seema Ji',
-            'Bhavika',
-            'Preet',
+            'Dhawal & Vaishali',
+            'Bhavika , Bhavya , Preet'
           ],
         },
         {
