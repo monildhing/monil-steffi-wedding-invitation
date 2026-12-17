@@ -525,6 +525,7 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
             'Mandan Lal Ji & Sayar Bai Ji',
             'Bhagwati Lal Ji & Sarita Devi Ji',
             'Lt. Basnital Lal Ji & Kanak Devi Ji',
+            'Lt Sawai Lal Ji & Vimla Devi Ji',
             'Babulal Ji & Sushila Devi Ji',
             'Ramesh Ji & Manju Ji',
             'Rajesh Ji & Rekha Ji',
