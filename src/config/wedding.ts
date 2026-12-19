@@ -555,7 +555,7 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
         {
           // No family name: just the names, after the divider.
           members: [
-            'Sajjan Bai Ji Mehta',
+            'Sajjan Bai Ji & Lt Shanti Lal ji Mehta',
             'Prem Lata Ji & Kanak Mal Ji Dak',
             'Madhu Ji & Subhash Ji Pitaliya',
             'Rekha Ji & Sunil Ji Lasod',
