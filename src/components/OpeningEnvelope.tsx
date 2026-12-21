@@ -1,6 +1,6 @@
 import { m, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { activeSide } from '../config/side';
+import { activeDates, activeSide } from '../config/side';
 import { copy, couple, wedding } from '../config/wedding';
 import { useMusic } from '../context/MusicContext';
 import { useSvgId } from '../hooks/useSvgId';
@@ -373,7 +373,7 @@ function InvitationCard() {
         <p className="mt-[3%] font-script text-[clamp(1.5rem,7.4*var(--vw),2.2rem)] leading-none text-crimson">
           {FIRST_NAME} &amp; {SECOND_NAME}
         </p>
-        <p className="mt-[4%] font-cinzel text-[clamp(0.55rem,2.4*var(--vw),0.7rem)] tracking-[0.28em] text-gold-deep uppercase">{wedding.datesLabel}</p>
+        <p className="mt-[4%] font-cinzel text-[clamp(0.55rem,2.4*var(--vw),0.7rem)] tracking-[0.28em] text-gold-deep uppercase">{activeDates.label}</p>
         <p className="mt-[2%] font-display text-[clamp(0.8rem,3.4*var(--vw),1rem)] text-brown italic">
           {wedding.city}, {wedding.region}
         </p>

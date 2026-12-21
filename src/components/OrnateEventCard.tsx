@@ -176,10 +176,17 @@ export function OrnateEventCard({ event, index, total }: { event: WeddingEvent; 
             transition={{ duration: 0.7, ease: EASE_ROYAL }}
           >
             <span className="absolute inset-[4px] rounded-full border border-champagne" />
-            <span className="font-display text-[clamp(1.35rem,7.4*var(--vw),1.9rem)] leading-none font-semibold text-maroon">{number}</span>
-            <span className="mt-0.5 font-cinzel text-[clamp(0.45rem,2*var(--vw),0.58rem)] tracking-[0.2em] text-gold-deep">
-              OF {String(total).padStart(2, '0')}
-            </span>
+            {total > 1 ? (
+              <>
+                <span className="font-display text-[clamp(1.35rem,7.4*var(--vw),1.9rem)] leading-none font-semibold text-maroon">{number}</span>
+                <span className="mt-0.5 font-cinzel text-[clamp(0.45rem,2*var(--vw),0.58rem)] tracking-[0.2em] text-gold-deep">
+                  OF {String(total).padStart(2, '0')}
+                </span>
+              </>
+            ) : (
+              // The only celebration on its invitation (the Sangeet & Reception's): a lotus, not "01 of 01".
+              <LotusMark className="w-[52%]" color="#641F32" />
+            )}
             <Diamond className="mt-[3px] size-[5px]" color={GOLD} />
           </m.div>
 
@@ -206,7 +213,7 @@ export function OrnateEventCard({ event, index, total }: { event: WeddingEvent; 
               <Diamond className="size-1.5" color={GOLD} />
             </span>
             {/* (the negative margin balances the letter-spacing after the last letter) */}
-            <span className="-mr-[0.3em]">Celebration {number}</span>
+            <span className="-mr-[0.3em]">Celebration{total > 1 && ` ${number}`}</span>
             <span aria-hidden="true" className="flex items-center gap-1">
               <Diamond className="size-1.5" color={GOLD} />
               <span className="h-px w-7 bg-[linear-gradient(to_left,transparent,#B8955A)]" />

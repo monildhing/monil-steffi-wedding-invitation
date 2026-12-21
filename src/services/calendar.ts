@@ -3,8 +3,9 @@
  * links from the wedding configuration.
  *
  * This module is pure (no browser APIs): the Vite build imports it to write
- * static files to /calendar/*.ics (groom's invitation) and
- * /calendar/bride/*.ics (bride's invitation), which open reliably in mobile
+ * static files to /calendar/*.ics (groom's invitation),
+ * /calendar/bride/*.ics (bride's) and /calendar/reception/*.ics (Sangeet &
+ * Reception's), which open reliably in mobile
  * browsers and in-app browsers such as WhatsApp's (blob downloads often don't).
  *
  * Events are published with a start time only. Per RFC 5545 §3.6.1 an event
@@ -45,8 +46,9 @@ export interface CalendarOptions {
   /** Public invitation URL, added to each event when known. */
   siteUrl?: string;
   /**
-   * Which invitation the events come from. The bride's UIDs carry a prefix so
-   * a guest who adds both calendars never has one entry overwrite another.
+   * Which invitation the events come from. The bride's and the Sangeet &
+   * Reception's UIDs carry a prefix so a guest who adds two calendars never
+   * has one entry overwrite another.
    */
   side?: InvitationSideId;
 }
@@ -178,7 +180,7 @@ export interface CalendarFile {
 }
 
 /**
- * Every calendar file the site offers, for both invitations: all of a side's
+ * Every calendar file the site offers, for every invitation: all of a side's
  * events in one file, plus one file per event (a ritual that shares a card
  * still gets its own file). `siteUrl` is the site root; each side's events
  * link back to its own page.

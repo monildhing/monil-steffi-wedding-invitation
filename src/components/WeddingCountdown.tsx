@@ -1,6 +1,8 @@
 import { AnimatePresence, m } from 'framer-motion';
+import { activeDates } from '../config/side';
 import { copy, wedding } from '../config/wedding';
 import { useCountdown } from '../hooks/useCountdown';
+import { formatDayMonthYear, formatTime } from '../lib/time';
 import { Divider } from './art/Ornaments';
 import { Reveal } from './ui/Reveal';
 import { SectionHeading } from './ui/SectionHeading';
@@ -12,15 +14,19 @@ const UNITS = [
   { key: 'seconds', label: 'Seconds', singular: 'Second' },
 ] as const;
 
-/** Section 4 — live countdown to 23 January 2027, 9:15 AM IST. */
+const target = new Date(activeDates.countdownTarget);
+/** "23 January 2027 · 9:15 AM IST" (7:00 PM on the Sangeet & Reception's invitation). */
+const startsAt = `${formatDayMonthYear(target)} · ${formatTime(target)} IST`;
+
+/** Section 4 — live countdown to the invitation's first celebration: 23 January 2027, 9:15 AM IST (or 7:00 PM). */
 export function WeddingCountdown() {
-  const { parts, phase } = useCountdown(wedding.countdownTarget, wedding.celebrationsEnd);
+  const { parts, phase } = useCountdown(activeDates.countdownTarget, wedding.celebrationsEnd);
 
   if (phase !== 'before') {
     const during = phase === 'during';
     return (
       <section id="countdown" aria-labelledby="countdown-title" className="section text-center">
-        <SectionHeading id="countdown-title" eyebrow={wedding.datesLabel} title={during ? copy.countdown.duringHeading : copy.countdown.afterHeading}>
+        <SectionHeading id="countdown-title" eyebrow={activeDates.label} title={during ? copy.countdown.duringHeading : copy.countdown.afterHeading}>
           {during ? copy.countdown.duringMessage : copy.countdown.afterMessage}
         </SectionHeading>
       </section>
@@ -29,7 +35,7 @@ export function WeddingCountdown() {
 
   return (
     <section id="countdown" aria-labelledby="countdown-title" className="section !pb-4 sm:!pb-10">
-      <SectionHeading id="countdown-title" eyebrow={copy.countdown.eyebrow} title={copy.countdown.heading} />
+      <SectionHeading id="countdown-title" eyebrow={startsAt} title={copy.countdown.heading} />
 
       <Reveal delay={0.1}>
         <div

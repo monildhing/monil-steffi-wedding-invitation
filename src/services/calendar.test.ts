@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brideEvents, events, scheduleOf } from '../config/wedding';
+import { brideEvents, datesOf, events, invitationSides, receptionEvents, scheduleOf } from '../config/wedding';
 import { ALL_EVENTS_FILE, buildCalendar, calendarFiles, escapeText, foldLine, googleCalendarUrl } from './calendar';
 
 const STAMP = new Date('2026-12-01T00:00:00Z');
@@ -62,7 +62,9 @@ describe('iCalendar output', () => {
     expect(names[0]).toBe(ALL_EVENTS_FILE);
     expect(names).toContain(`bride/${ALL_EVENTS_FILE}`);
     expect(names).toContain('bride/sangeet.ics');
-    expect(files).toHaveLength(scheduleOf(events).length + 1 + brideEvents.length + 1);
+    expect(names).toContain(`reception/${ALL_EVENTS_FILE}`);
+    expect(names).toContain('reception/sangeet-reception.ics');
+    expect(files).toHaveLength(scheduleOf(events).length + 1 + brideEvents.length + 1 + receptionEvents.length + 1);
     expect(new Set(names).size).toBe(names.length);
     for (const file of files.filter((f) => !f.fileName.endsWith(ALL_EVENTS_FILE))) {
       expect(file.content.match(/BEGIN:VEVENT/g)).toHaveLength(1);
@@ -149,6 +151,38 @@ describe("the bride's invitation calendar", () => {
     expect(groom).not.toContain('Steffi & Monil');
     const google = new URL(googleCalendarUrl(brideEvents[0], undefined, 'bride'));
     expect(google.searchParams.get('text')).toContain('Steffi & Monil');
+  });
+});
+
+describe("the Sangeet & Reception invitation", () => {
+  const files = calendarFiles({ dtstamp: STAMP, siteUrl: 'https://example.com' });
+  const groom = unfold(files.find((f) => f.fileName === ALL_EVENTS_FILE)!.content);
+  const reception = unfold(files.find((f) => f.fileName === `reception/${ALL_EVENTS_FILE}`)!.content);
+
+  it("holds the groom's Sangeet & Reception card and nothing else", () => {
+    expect(receptionEvents).toEqual([events.find((event) => event.id === 'sangeet-reception')]);
+    expect(invitationSides.reception.path).toBe('reception/');
+    expect(invitationSides.reception.rsvpCard).toBe(invitationSides.groom.rsvpCard);
+    expect(files.filter((f) => f.fileName.startsWith('reception/')).map((f) => f.fileName)).toEqual([
+      `reception/${ALL_EVENTS_FILE}`,
+      'reception/sangeet-reception.ics',
+    ]);
+  });
+
+  it('counts down to the evening and gives its single date', () => {
+    expect(new Date(datesOf(invitationSides.reception).countdownTarget).toISOString()).toBe('2027-01-23T13:30:00.000Z');
+    expect(datesOf(invitationSides.reception).label).toBe('23 January 2027');
+    expect(datesOf(invitationSides.groom).label).toBe('23 – 24 January 2027');
+  });
+
+  it("publishes the one event, links back to its page and never shares a UID with the groom's", () => {
+    expect(reception.split('\r\n').filter((l) => l.startsWith('DTSTART;'))).toEqual(['DTSTART;TZID=Asia/Kolkata:20270123T190000']);
+    expect(reception).toContain("SUMMARY:Sangeet & Reception · Monil & Steffi's Wedding");
+    expect(reception).toContain('URL:https://example.com/reception/');
+    expect(reception).not.toContain('Barat');
+    const uids = (ics: string) => ics.split('\r\n').filter((l) => l.startsWith('UID:'));
+    expect(uids(reception)).toEqual(['UID:reception-sangeet-reception-20270123@monil-steffi-wedding.invite']);
+    expect(uids(groom).filter((uid) => uids(reception).includes(uid))).toEqual([]);
   });
 });
 

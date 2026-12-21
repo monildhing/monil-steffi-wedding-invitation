@@ -52,7 +52,7 @@ export interface GalleryPhoto extends ImageAsset {
    * two rows (portrait photos), "small" is one column and one row (landscape).
    */
   size: 'wide' | 'tall' | 'small';
-  /** The invitations it appears on; leave it out for both. */
+  /** The invitations it appears on; leave it out for all of them. */
   sides?: InvitationSideId[];
 }
 
@@ -188,8 +188,9 @@ const mangalRang: MusicTrack = {
   volume: 0.55,
 };
 
-/** Both invitations play the same song. */
+/** Every invitation plays the same song. */
 export const music: Record<InvitationSideId, MusicTrack> = {
   groom: mangalRang,
   bride: mangalRang,
+  reception: mangalRang,
 };

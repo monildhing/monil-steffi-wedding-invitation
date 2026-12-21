@@ -1,6 +1,6 @@
 import { m } from 'framer-motion';
 import { photos } from '../config/assets';
-import { activeCoupleNames, activeSide } from '../config/side';
+import { activeCoupleNames, activeDates, activeSide } from '../config/side';
 import { copy, venues, wedding } from '../config/wedding';
 import { Monogram } from './art/Monogram';
 import { CornerFrame, Divider } from './art/Ornaments';
@@ -70,7 +70,7 @@ export function Footer() {
 
         <div className="mt-20 border-t border-champagne/20 pt-8">
           <p className="font-cinzel text-[0.68rem] tracking-[0.32em] text-champagne/80 uppercase">
-            {wedding.datesLabel} · {venue.name}, {venue.city}
+            {activeDates.label} · {venue.name}, {venue.city}
           </p>
           <p className="mt-3 text-xs text-cream/50">Made with love for our family &amp; friends.</p>
         </div>

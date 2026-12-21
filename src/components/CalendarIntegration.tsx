@@ -8,6 +8,12 @@ import { CornerFrame, Mandala } from './art/Ornaments';
 import { Reveal } from './ui/Reveal';
 import { SectionHeading } from './ui/SectionHeading';
 
+/** This invitation's schedule, one line per ritual, and the days it falls on. */
+const schedule = scheduleOf(activeSide.events);
+const days = celebrationDays.filter((day) => schedule.some((event) => event.day === day.day));
+/** The Sangeet & Reception's invitation has one celebration, so one calendar entry. */
+const single = schedule.length === 1;
+
 /** Section 7 — Save the Date: the full schedule as calendar files. */
 export function CalendarIntegration() {
   return (
@@ -27,25 +33,25 @@ export function CalendarIntegration() {
 
       <div className="relative">
         <SectionHeading id="save-title" light eyebrow={copy.saveTheDate.eyebrow} title={copy.saveTheDate.heading}>
-          {copy.saveTheDate.text}
+          {single ? copy.saveTheDate.single.text : copy.saveTheDate.text}
         </SectionHeading>
 
         <Reveal delay={0.1} className="mt-9 flex justify-center">
           <a href={calendarFileUrl(ALL_EVENTS_FILE)} className="btn btn-gold px-7 sm:px-9">
             <CalendarHeart className="size-4" aria-hidden="true" />
-            {copy.saveTheDate.allButton}
+            {single ? copy.saveTheDate.single.button : copy.saveTheDate.allButton}
           </a>
         </Reveal>
 
-        <div className="mx-auto mt-14 grid max-w-4xl gap-6 md:grid-cols-2 md:gap-8">
-          {celebrationDays.map((day, i) => (
+        <div className={`mx-auto mt-14 grid gap-6 md:gap-8 ${days.length > 1 ? 'max-w-4xl md:grid-cols-2' : 'max-w-md'}`}>
+          {days.map((day, i) => (
             <Reveal key={day.day} delay={i * 0.1}>
               <div className="h-full rounded-[24px] border border-champagne/30 bg-white/[0.04] p-5 sm:p-7">
-                <p className="font-cinzel text-[0.66rem] font-semibold tracking-[0.32em] text-champagne uppercase">{day.label}</p>
+                {days.length > 1 && <p className="font-cinzel text-[0.66rem] font-semibold tracking-[0.32em] text-champagne uppercase">{day.label}</p>}
                 <p className="mt-1 font-display text-[1.65rem] leading-snug font-bold text-ivory sm:text-[1.9rem]">{formatLongDate(istDate(day.date))}</p>
                 <ul className="mt-4 divide-y divide-champagne/20">
                   {/* one line per ritual, in time order (rituals that share a card each keep their own time) */}
-                  {scheduleOf(activeSide.events)
+                  {schedule
                     .filter((event) => event.day === day.day)
                     .map((event) => (
                       <li key={event.id} className="py-3.5">
@@ -66,7 +72,7 @@ export function CalendarIntegration() {
         </div>
 
         <Reveal delay={0.2}>
-          <p className="mx-auto mt-8 max-w-xl text-center text-xs leading-relaxed text-cream/75 sm:text-sm">{copy.saveTheDate.hint}</p>
+          <p className="mx-auto mt-8 max-w-xl text-center text-xs leading-relaxed text-cream/75 sm:text-sm">{single ? copy.saveTheDate.single.hint : copy.saveTheDate.hint}</p>
         </Reveal>
       </div>
     </section>

@@ -1,8 +1,8 @@
 import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { photos } from '../config/assets';
-import { activeSide } from '../config/side';
-import { copy, couple, wedding } from '../config/wedding';
+import { activeDates, activeSide } from '../config/side';
+import { copy, couple } from '../config/wedding';
 import { Diamond } from './art/Ornaments';
 import { Caricature } from './ui/Caricature';
 import { PhotoFrame } from './ui/PhotoFrame';
@@ -43,7 +43,7 @@ export function CoupleIntroduction() {
         <Reveal delay={0.32}>
           <div className="mt-7 flex items-center justify-center gap-3 font-cinzel text-[0.8rem] tracking-[0.3em] text-gold-deep uppercase sm:text-sm">
             <Diamond className="size-2" />
-            <span>{wedding.datesLabel}</span>
+            <span>{activeDates.label}</span>
             <Diamond className="size-2" />
           </div>
         </Reveal>

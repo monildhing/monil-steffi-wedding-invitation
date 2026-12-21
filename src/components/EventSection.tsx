@@ -14,23 +14,26 @@ import { StringLights } from './art/Motifs';
 import { Caricature } from './ui/Caricature';
 import { EASE_ROYAL, Reveal } from './ui/Reveal';
 
-/** This invitation's celebrations (the groom's or the bride's list). */
+/** This invitation's celebrations (the groom's, the bride's or the Sangeet & Reception's list). */
 const events = activeSide.events;
+/** The days it has celebrations on: both, or one for the Sangeet & Reception. */
+const days = celebrationDays.filter((day) => events.some((event) => event.day === day.day));
 
-/** Section 5 — the celebrations across two days, one card each, as a numbered timeline. */
+/** Section 5 — the celebrations day by day, one card each, as a numbered timeline. */
 export function EventSection() {
   return (
     // No visible heading: the invitation line just above (HostInvitation) already says "join us for the wedding celebration of …".
     <section id="celebrations" aria-label={copy.events.heading} className="section overflow-hidden !pt-6">
       <Reveal>
         <p className="mx-auto max-w-xl text-center font-display text-[1.2rem] leading-relaxed text-brown italic sm:text-[1.35rem]">
-          {copy.events.intro}
+          {activeSide.eventsIntro ?? copy.events.intro}
         </p>
       </Reveal>
 
-      {celebrationDays.map((day) => (
+      {days.map((day) => (
         <div key={day.day} className="mt-14 sm:mt-24">
-          <DayHeader day={day} />
+          {/* A single day needs no "Day One" heading: its card gives the date. */}
+          {days.length > 1 && <DayHeader day={day} />}
           <ol className="relative mx-auto mt-10 max-w-5xl space-y-14 sm:mt-14 sm:space-y-20">
             {/* the gold thread connecting the sequence */}
             <span

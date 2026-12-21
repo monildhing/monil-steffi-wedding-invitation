@@ -1,14 +1,15 @@
 /**
- * Which invitation this page is — the groom's or the bride's.
+ * Which invitation this page is: the groom's, the bride's or the Sangeet & Reception's.
  *
- * The build writes one page per side (index.html and bride/index.html, see
- * vite.config.ts) and marks each with <html data-side="…">. Components read
- * `activeSide` for anything that differs between the two: the celebrations,
- * the RSVP page, calendar files and the link guests share.
+ * The build writes one page per side (index.html, bride/index.html and
+ * reception/index.html, see vite.config.ts) and marks each with
+ * <html data-side="…">. Components read `activeSide` for anything that differs
+ * between them: the celebrations, the dates, the RSVP page, calendar files and
+ * the link guests share.
  *
  * Browser-only: the build and calendar code use `invitationSides` directly.
  */
-import { coupleNames, invitationSides, type InvitationSide, type InvitationSideId } from './wedding';
+import { coupleNames, datesOf, invitationSides, type InvitationSide, type InvitationSideId } from './wedding';
 
 function isSideId(value: string | undefined): value is InvitationSideId {
   // (Object.hasOwn would break older iPhones, so the long form is used.)
@@ -34,3 +35,6 @@ export const activeSide: InvitationSide = invitationSides[pageSide()];
 
 /** "Monil & Steffi", or "Steffi & Monil" on the bride's invitation. */
 export const activeCoupleNames = coupleNames(activeSide);
+
+/** This invitation's dates and countdown: the whole wedding's, or the Sangeet & Reception's evening. */
+export const activeDates = datesOf(activeSide);

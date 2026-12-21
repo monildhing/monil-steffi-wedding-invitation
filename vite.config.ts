@@ -3,12 +3,13 @@ import { join } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
-import { couple, invitationSides, type InvitationSide } from './src/config/wedding.ts';
+import { couple, datesOf, invitationSides, wedding, type InvitationSide } from './src/config/wedding.ts';
 import { CALENDAR_DIR, calendarFiles } from './src/services/calendar.ts';
 
 /**
  * Writes the wedding calendar (.ics) files at build time — for each invitation,
- * one for all its events and one per event (the bride's in calendar/bride/) —
+ * one for all its events and one per event (the bride's in calendar/bride/,
+ * the Sangeet & Reception's in calendar/reception/) —
  * and serves the same files from memory during `vite dev`.
  * Static files open far more reliably on phones and inside WhatsApp's in-app
  * browser than files generated on the fly in JavaScript.
@@ -37,8 +38,8 @@ function weddingCalendarFiles(siteUrl: string): Plugin {
 
 /**
  * One page per invitation: index.html is the groom's, bride/index.html the
- * bride's. Both run the same app; <html data-side> tells it which invitation
- * it is (src/config/side.ts). They are real files rather than a redirect, so
+ * bride's, reception/index.html the Sangeet & Reception's. All run the same
+ * app; <html data-side> tells it which invitation it is (src/config/side.ts). They are real files rather than a redirect, so
  * every host serves them and WhatsApp's link preview reads the right page.
  *
  * Also fills the social-preview tags. WhatsApp and other apps need absolute
@@ -57,9 +58,16 @@ function invitationPages(siteUrl: string, base: string, isBuild: boolean): Plugi
       .replaceAll(`${groom.firstName} &amp; ${bride.firstName}`, `${bride.firstName} &amp; ${groom.firstName}`);
   };
 
+  /** index.html gives the whole wedding's dates ("23–24 January 2027"); a side with its own (the Sangeet & Reception's) gets them instead. */
+  const sideDates = (html: string, side: InvitationSide) => {
+    const { label } = datesOf(side);
+    if (label === wedding.datesLabel) return html;
+    return html.replaceAll(wedding.datesLabel, label).replaceAll(wedding.datesLabel.replace(' – ', '–'), label);
+  };
+
   const render = (html: string, side: InvitationSide) => {
     const pageUrl = `${root}${side.path}`;
-    return reorderNames(html, side)
+    return sideDates(reorderNames(html, side), side)
       .replace('data-side="groom"', `data-side="${side.id}"`)
       .replaceAll('__PAGE_URL__', pageUrl)
       .replaceAll('__SITE_URL__', root)
@@ -79,7 +87,7 @@ function invitationPages(siteUrl: string, base: string, isBuild: boolean): Plugi
     // Runs after Vite has written index.html, so generateBundle can copy it.
     enforce: 'post',
     configureServer(server) {
-      // In development, /bride/ is the same index.html, prepared for the bride's side.
+      // In development, /bride/ and /reception/ are the same index.html, prepared for that side.
       server.middlewares.use(async (req, res, next) => {
         const url = req.url ?? '';
         if (!sideForUrl(url)) return next();
@@ -95,7 +103,7 @@ function invitationPages(siteUrl: string, base: string, isBuild: boolean): Plugi
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        // The build fills both pages in generateBundle below.
+        // The build fills every page in generateBundle below.
         if (isBuild) return html;
         return render(html, sideForUrl(ctx.originalUrl ?? ctx.path) ?? invitationSides.groom);
       },
