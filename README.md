@@ -203,7 +203,11 @@ row, for landscape photos). Two `small` photos stack beside one `tall` one.
 Guests tap a photo to see it full screen and swipe between them. The grid loads
 small versions from `images/gallery/thumbs/`; the full photo loads only when
 tapped. After adding a photo, run `npm run optimize-images` to make its small
-version.
+version. The two evening-only invitations (`/reception/` and `/bride-reception/`)
+leave the gallery out, and show the mehndi prayer photo under the couple's
+names instead of their portrait: set `gallery` and `couplePhoto` in
+`invitationSides` in [`src/config/wedding.ts`](src/config/wedding.ts) to change
+that.
 
 ### Sangeet video
 

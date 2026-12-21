@@ -516,6 +516,10 @@ export interface InvitationSide {
    * 'parentsFirst' as written in `families`, or 'eldersFirst' (great-grandparents, then grandparents, then parents).
    */
   familyOrder: 'parentsFirst' | 'eldersFirst';
+  /** Shows the "Moments" photo gallery (`gallery` in assets.ts); false leaves the section out. */
+  gallery: boolean;
+  /** The photo under the couple's names: 'couple' or 'prayer' (the mehndi hands), from `photos` in assets.ts. */
+  couplePhoto: 'couple' | 'prayer';
   /**
    * The first page, above the envelope. 'formal': "Together with our families",
    * "Monil & Steffi", then "Invite you to celebrate their wedding" (copy.opening).
@@ -545,6 +549,8 @@ const familyInvitations: Record<'groom' | 'bride', InvitationSide> = {
     order: ['groom', 'bride'],
     // The groom's family lists the elders first: Great-grandson of, Grandson of, then Son of.
     familyOrder: 'eldersFirst',
+    gallery: true,
+    couplePhoto: 'couple',
     opening: 'names',
     host: 'Ajay & Azad Dhing',
     hostInvite: 'invite you to join us for the wedding celebration of',
@@ -618,6 +624,8 @@ const familyInvitations: Record<'groom' | 'bride', InvitationSide> = {
     // The bride's family writes Steffi first everywhere on their invitation.
     order: ['bride', 'groom'],
     familyOrder: 'parentsFirst',
+    gallery: true,
+    couplePhoto: 'couple',
     opening: 'formal',
     host: 'Khatol Family',
     hostInvite: 'invites you to join us for the wedding celebration of',
@@ -645,15 +653,19 @@ const startOf = (event: WeddingEvent) => `${event.date}T${event.time}:00${IST_OF
 export const invitationSides: Record<InvitationSideId, InvitationSide> = {
   ...familyInvitations,
   /**
-   * The groom's family's invitation to the Sangeet & Reception alone. In every
-   * other way it is the groom's invitation (names, families, photos, RSVP page
-   * and sign-off), so changes to `familyInvitations.groom` show here too.
+   * The groom's family's invitation to the Sangeet & Reception alone, without
+   * the "Moments" gallery and with the prayer photo under the couple's names
+   * instead of their portrait. In every other way it is the groom's invitation
+   * (names, families, photos, RSVP page and sign-off), so changes to
+   * `familyInvitations.groom` show here too.
    */
   reception: {
     ...familyInvitations.groom,
     id: 'reception',
     label: "Groom's Family · Sangeet & Reception",
     path: 'reception/',
+    gallery: false,
+    couplePhoto: 'prayer',
     hostInvite: 'invite you to join us for the Sangeet & Reception of',
     events: receptionEvents,
     eventsIntro: 'An evening of music, dance, laughter and love, in the City of Lakes.',
@@ -663,16 +675,20 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     },
   },
   /**
-   * The bride's family's invitation to the evening alone: her Sangeet card. In
-   * every other way it is the bride's invitation (Steffi first, the formal
-   * opening, families, photos, RSVP page with its contacts, and sign-off), so
-   * changes to `familyInvitations.bride` show here too.
+   * The bride's family's invitation to the evening alone: her Sangeet card,
+   * without the "Moments" gallery and with the prayer photo under the couple's
+   * names instead of their portrait. In every other way it is the bride's
+   * invitation (Steffi first, the formal opening, families, photos, RSVP page
+   * with its contacts, and sign-off), so changes to `familyInvitations.bride`
+   * show here too.
    */
   brideReception: {
     ...familyInvitations.bride,
     id: 'brideReception',
     label: "Bride's Family · Sangeet",
     path: 'bride-reception/',
+    gallery: false,
+    couplePhoto: 'prayer',
     hostInvite: 'invites you to join us for the Sangeet of',
     events: brideReceptionEvents,
     eventsIntro: 'An evening of music, dance, laughter and love, in the City of Lakes.',

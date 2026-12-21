@@ -49,12 +49,12 @@ export function CoupleIntroduction() {
         </Reveal>
       </div>
 
-      {/* Couple photograph */}
+      {/* Couple photograph (the prayer photo on the evening-only invitations) */}
       <div ref={ref} className="mx-auto mt-12 w-full max-w-sm sm:mt-20">
         <m.div style={{ y: sink }}>
           <Reveal>
             <div className="relative">
-              <PhotoFrame asset={photos.couple} shape="rect" initials={`${first.firstName[0]} & ${second.firstName[0]}`} className="aspect-[4/5] w-full" parallax />
+              <PhotoFrame asset={photos[activeSide.couplePhoto]} shape="rect" initials={`${first.firstName[0]} & ${second.firstName[0]}`} className="aspect-[4/5] w-full" parallax />
               <m.div
                 className="absolute -bottom-10 -right-3 w-28 sm:-right-8 sm:w-32"
                 initial={{ opacity: 0, scale: 0.6, rotate: -12 }}

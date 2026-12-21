@@ -36,6 +36,11 @@ export interface ImageAsset {
 export const photos = {
   /** Portrait (≈ 4:5), the central couple photograph. */
   couple: { src: 'images/couple/couple.webp', alt: 'Monil and Steffi smiling at each other under white marble arches', focus: '50% 30%' },
+  /**
+   * Landscape (3:2), shown in place of `couple` on the evening-only invitations
+   * (`couplePhoto` in `invitationSides`); cropped to the same portrait frame.
+   */
+  prayer: { src: 'images/gallery/mehndi-prayer.webp', alt: 'Hands with bridal mehndi folded in prayer', focus: '60% 50%' },
   /** Portrait (≈ 4:5), shown in the closing "With Love" section. */
   closing: { src: 'images/couple/couple-closing.webp', alt: 'Monil and Steffi framed by carved palace arches', focus: '50% 58%' },
   /** Landscape (≈ 16:10), the venue. */
@@ -60,16 +65,17 @@ export interface GalleryPhoto extends ImageAsset {
  * Shown in the "Moments" section, in this order; tap a photo to see it full
  * screen. Run `npm run optimize-images` after adding one: it also makes the
  * small grid version in images/gallery/thumbs/. The section stays hidden until
- * at least one photo exists.
+ * at least one photo exists, and on the evening-only invitations (`gallery`
+ * in `invitationSides`).
  */
 export const gallery: GalleryPhoto[] = [
   { src: 'images/gallery/lake-silhouette.webp', alt: 'Monil and Steffi in silhouette at a palace window above the lake', size: 'wide' },
   { src: 'images/gallery/painted-gateway.webp', alt: 'Monil and Steffi walking hand in hand past a painted gateway', size: 'tall', focus: '50% 60%' },
   { src: 'images/gallery/painted-walls.webp', alt: 'Monil and Steffi smiling in front of colourful painted walls', size: 'small', focus: '45% 40%' },
   { src: 'images/gallery/mehndi-prayer.webp', alt: 'Hands with bridal mehndi folded in prayer', size: 'small', focus: '45% 50%' },
-  // The last two are on the bride's invitations only (her full one and her Sangeet one).
-  { src: 'images/gallery/hawa-mahal.webp', alt: 'Monil and Steffi walking in front of Hawa Mahal', size: 'tall', focus: '50% 65%', sides: ['bride', 'brideReception'] },
-  { src: 'images/gallery/painted-courtyard.webp', alt: 'Monil and Steffi holding hands in a painted courtyard', size: 'tall', focus: '50% 70%', sides: ['bride', 'brideReception'] },
+  // The last two are on the bride's invitation only (her Sangeet one has no gallery).
+  { src: 'images/gallery/hawa-mahal.webp', alt: 'Monil and Steffi walking in front of Hawa Mahal', size: 'tall', focus: '50% 65%', sides: ['bride'] },
+  { src: 'images/gallery/painted-courtyard.webp', alt: 'Monil and Steffi holding hands in a painted courtyard', size: 'tall', focus: '50% 70%', sides: ['bride'] },
 ];
 
 /* ─── Event videos ───────────────────────────────────────────────────────── */

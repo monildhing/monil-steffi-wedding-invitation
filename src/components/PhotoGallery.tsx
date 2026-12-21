@@ -23,8 +23,8 @@ const SPAN: Record<GalleryPhoto['size'], string> = {
   small: '',
 };
 
-/** This invitation's photos whose file exists, with their full-size and grid URLs. */
-const photos: Photo[] = gallery.flatMap((photo) => {
+/** This invitation's photos whose file exists, with their full-size and grid URLs (none where the gallery is off). */
+const photos: Photo[] = (activeSide.gallery ? gallery : []).flatMap((photo) => {
   if (photo.sides && !photo.sides.includes(activeSide.id)) return [];
   const full = resolveAsset(photo.src);
   return full ? [{ ...photo, full, thumb: resolveThumb(photo.src) ?? full }] : [];
@@ -33,7 +33,8 @@ const photos: Photo[] = gallery.flatMap((photo) => {
 /**
  * "Our Story in Frames": the couple's photographs in a two-column grid.
  * The grid loads small versions; the full photo loads only when a guest taps
- * one. Hidden until at least one photo exists.
+ * one. Hidden on the evening-only invitations (`gallery: false`) and until at
+ * least one photo exists.
  */
 export function PhotoGallery() {
   const [open, setOpen] = useState<number | null>(null);
