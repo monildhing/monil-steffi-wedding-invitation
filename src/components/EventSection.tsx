@@ -14,9 +14,9 @@ import { StringLights } from './art/Motifs';
 import { Caricature } from './ui/Caricature';
 import { EASE_ROYAL, Reveal } from './ui/Reveal';
 
-/** This invitation's celebrations (the groom's, the bride's or the Sangeet & Reception's list). */
+/** This invitation's celebrations (the groom's or bride's list, or just one family's evening card). */
 const events = activeSide.events;
-/** The days it has celebrations on: both, or one for the Sangeet & Reception. */
+/** The days it has celebrations on: both, or one for an evening-only invitation. */
 const days = celebrationDays.filter((day) => events.some((event) => event.day === day.day));
 
 /** Section 5 — the celebrations day by day, one card each, as a numbered timeline. */

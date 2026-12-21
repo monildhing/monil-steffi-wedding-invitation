@@ -1,8 +1,9 @@
 /**
- * Which invitation this page is: the groom's, the bride's or the Sangeet & Reception's.
+ * Which invitation this page is: the groom's, the bride's, or one family's
+ * evening-only invitation (the groom's Sangeet & Reception, the bride's Sangeet).
  *
- * The build writes one page per side (index.html, bride/index.html and
- * reception/index.html, see vite.config.ts) and marks each with
+ * The build writes one page per side (index.html, bride/index.html,
+ * reception/index.html and bride-reception/index.html, see vite.config.ts) and marks each with
  * <html data-side="…">. Components read `activeSide` for anything that differs
  * between them: the celebrations, the dates, the RSVP page, calendar files and
  * the link guests share.
@@ -36,5 +37,5 @@ export const activeSide: InvitationSide = invitationSides[pageSide()];
 /** "Monil & Steffi", or "Steffi & Monil" on the bride's invitation. */
 export const activeCoupleNames = coupleNames(activeSide);
 
-/** This invitation's dates and countdown: the whole wedding's, or the Sangeet & Reception's evening. */
+/** This invitation's dates and countdown: the whole wedding's, or just the evening's. */
 export const activeDates = datesOf(activeSide);

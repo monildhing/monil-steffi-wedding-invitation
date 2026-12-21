@@ -425,6 +425,12 @@ export const brideEvents: WeddingEvent[] = [
 export const receptionEvents: WeddingEvent[] = events.filter((event) => event.id === 'sangeet-reception');
 
 /**
+ * The bride's family's invitation to that evening: the bride's Sangeet card
+ * alone, as it is in `brideEvents` (see `invitationSides.brideReception`).
+ */
+export const brideReceptionEvents: WeddingEvent[] = brideEvents.filter((event) => event.id === 'sangeet');
+
+/**
  * A list's celebrations one ritual at a time, in time order: a card that
  * holds several rituals becomes one entry for each. Used for calendar files
  * and the Save the Date schedule; the celebration cards use the list itself.
@@ -435,21 +441,23 @@ export function scheduleOf(list: WeddingEvent[]): WeddingEvent[] {
     .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
 }
 
-/* ─── The invitations: groom's, bride's, and the Sangeet & Reception ─────── */
+/* ─── The invitations: groom's, bride's, and each family's evening ───────── */
 
 /**
- * The invitation comes in three versions. All show the same couple, families
+ * The invitation comes in four versions. All show the same couple, families
  * and venue; each has its own celebrations and its own RSVP page.
  *
- *   groom     → the site's address, e.g. https://…/                  (sent by Monil's family)
- *   bride     → the same address + bride/, e.g. https://…/bride/     (sent by Steffi's family)
- *   reception → the same address + reception/, e.g. https://…/reception/
- *               (sent by Monil's family to guests invited to the Sangeet & Reception only)
+ *   groom          → the site's address, e.g. https://…/              (sent by Monil's family)
+ *   bride          → the same address + bride/, e.g. https://…/bride/ (sent by Steffi's family)
+ *   reception      → the same address + reception/, e.g. https://…/reception/
+ *                    (sent by Monil's family to guests invited to the Sangeet & Reception only)
+ *   brideReception → the same address + bride-reception/, e.g. https://…/bride-reception/
+ *                    (sent by Steffi's family to guests invited to the Sangeet only)
  *
  * The build writes a separate page for each (see vite.config.ts), so each
  * link opens straight into the right version, with its own calendar files.
  */
-export type InvitationSideId = 'groom' | 'bride' | 'reception';
+export type InvitationSideId = 'groom' | 'bride' | 'reception' | 'brideReception';
 
 /** An invitation's own dates, when it covers only part of the celebrations. */
 export interface SideDates {
@@ -492,7 +500,10 @@ export interface InvitationSide {
   id: InvitationSideId;
   /** Written to the "Invited By" column of the RSVP sheet. */
   label: string;
-  /** Where this version is served, relative to the site root ('', 'bride/' or 'reception/'); also its calendar sub-folder. */
+  /**
+   * Where this version is served, relative to the site root ('', 'bride/', 'reception/' or 'bride-reception/');
+   * also its calendar sub-folder. One folder name each, all different: the page finds its version by the last one.
+   */
   path: '' | `${string}/`;
   /** Leave it out for the whole wedding's dates (`wedding`); see `datesOf`. */
   dates?: SideDates;
@@ -526,7 +537,7 @@ export interface InvitationSide {
 }
 
 /** The groom's and bride's invitations, to all their family's celebrations. */
-const familyInvitations: Record<Exclude<InvitationSideId, 'reception'>, InvitationSide> = {
+const familyInvitations: Record<'groom' | 'bride', InvitationSide> = {
   groom: {
     id: 'groom',
     label: "Groom's Family",
@@ -628,7 +639,8 @@ const familyInvitations: Record<Exclude<InvitationSideId, 'reception'>, Invitati
   },
 };
 
-const [sangeetReception] = receptionEvents;
+/** When a celebration starts, as an ISO date-time in IST: e.g. its invitation's countdown target. */
+const startOf = (event: WeddingEvent) => `${event.date}T${event.time}:00${IST_OFFSET}`;
 
 export const invitationSides: Record<InvitationSideId, InvitationSide> = {
   ...familyInvitations,
@@ -647,7 +659,26 @@ export const invitationSides: Record<InvitationSideId, InvitationSide> = {
     eventsIntro: 'An evening of music, dance, laughter and love, in the City of Lakes.',
     dates: {
       label: '23 January 2027',
-      countdownTarget: `${sangeetReception.date}T${sangeetReception.time}:00${IST_OFFSET}`,
+      countdownTarget: startOf(receptionEvents[0]),
+    },
+  },
+  /**
+   * The bride's family's invitation to the evening alone: her Sangeet card. In
+   * every other way it is the bride's invitation (Steffi first, the formal
+   * opening, families, photos, RSVP page with its contacts, and sign-off), so
+   * changes to `familyInvitations.bride` show here too.
+   */
+  brideReception: {
+    ...familyInvitations.bride,
+    id: 'brideReception',
+    label: "Bride's Family · Sangeet",
+    path: 'bride-reception/',
+    hostInvite: 'invites you to join us for the Sangeet of',
+    events: brideReceptionEvents,
+    eventsIntro: 'An evening of music, dance, laughter and love, in the City of Lakes.',
+    dates: {
+      label: '23 January 2027',
+      countdownTarget: startOf(brideReceptionEvents[0]),
     },
   },
 };
@@ -732,7 +763,7 @@ export const copy = {
     text: 'Add every celebration to your phone or computer calendar with a single tap.',
     allButton: 'Add All Events to Calendar',
     hint: 'On iPhone, tap "Add All". On Android or a computer, open the downloaded file with your calendar app.',
-    /** On an invitation with a single celebration (the Sangeet & Reception's). */
+    /** On an invitation with a single celebration (the Sangeet & Reception's, or the bride's Sangeet). */
     single: {
       text: 'Add the celebration to your phone or computer calendar with a single tap.',
       button: 'Add to Calendar',

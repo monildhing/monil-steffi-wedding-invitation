@@ -67,9 +67,9 @@ export const gallery: GalleryPhoto[] = [
   { src: 'images/gallery/painted-gateway.webp', alt: 'Monil and Steffi walking hand in hand past a painted gateway', size: 'tall', focus: '50% 60%' },
   { src: 'images/gallery/painted-walls.webp', alt: 'Monil and Steffi smiling in front of colourful painted walls', size: 'small', focus: '45% 40%' },
   { src: 'images/gallery/mehndi-prayer.webp', alt: 'Hands with bridal mehndi folded in prayer', size: 'small', focus: '45% 50%' },
-  // The last two are on the bride's invitation only.
-  { src: 'images/gallery/hawa-mahal.webp', alt: 'Monil and Steffi walking in front of Hawa Mahal', size: 'tall', focus: '50% 65%', sides: ['bride'] },
-  { src: 'images/gallery/painted-courtyard.webp', alt: 'Monil and Steffi holding hands in a painted courtyard', size: 'tall', focus: '50% 70%', sides: ['bride'] },
+  // The last two are on the bride's invitations only (her full one and her Sangeet one).
+  { src: 'images/gallery/hawa-mahal.webp', alt: 'Monil and Steffi walking in front of Hawa Mahal', size: 'tall', focus: '50% 65%', sides: ['bride', 'brideReception'] },
+  { src: 'images/gallery/painted-courtyard.webp', alt: 'Monil and Steffi holding hands in a painted courtyard', size: 'tall', focus: '50% 70%', sides: ['bride', 'brideReception'] },
 ];
 
 /* ─── Event videos ───────────────────────────────────────────────────────── */
@@ -193,4 +193,5 @@ export const music: Record<InvitationSideId, MusicTrack> = {
   groom: mangalRang,
   bride: mangalRang,
   reception: mangalRang,
+  brideReception: mangalRang,
 };

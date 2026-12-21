@@ -8,9 +8,10 @@ message. It opens with a golden envelope, then shows the Ganesha blessing, the c
 and their families, a live countdown, all seven celebrations, the venue map,
 calendar files and an RSVP that saves to Google Sheets.
 
-There are **three versions of the invitation**: the groom's at the site's main
-address, the bride's at the same address plus `/bride/`, and the groom's
-family's **Sangeet & Reception** invitation (that evening only) at `/reception/`.
+There are **four versions of the invitation**: the groom's at the site's main
+address, the bride's at the same address plus `/bride/`, and an invitation from
+each family to the evening alone: the groom's **Sangeet & Reception** at
+`/reception/` and the bride's **Sangeet** at `/bride-reception/`.
 Each has its own list of celebrations (see
 [Groom's and bride's invitations](#grooms-and-brides-invitations)).
 
@@ -48,8 +49,9 @@ npm run dev
 ```
 
 Open http://localhost:5173 for the groom's invitation,
-http://localhost:5173/bride/ for the bride's and http://localhost:5173/reception/
-for the Sangeet & Reception's. To try it on your phone, connect it to the same Wi-Fi
+http://localhost:5173/bride/ for the bride's, http://localhost:5173/reception/
+for the groom's Sangeet & Reception and http://localhost:5173/bride-reception/
+for the bride's Sangeet. To try it on your phone, connect it to the same Wi-Fi
 and run `npm run dev -- --host`, then open the "Network" address it prints.
 
 During development the RSVP form runs in **demo mode**. Responses are kept in your
@@ -83,8 +85,9 @@ Components never hard-code wedding details, so this is the only file you edit:
   Kalash share the first card: its `rituals` list gives each one's own time
   (shown on the card) and its own calendar entry.
 - `brideEvents`: the bride's seven celebrations, in the same format
-- `receptionEvents`: just the groom's Sangeet & Reception card, for the
-  Sangeet & Reception invitation
+- `receptionEvents` and `brideReceptionEvents`: just the groom's Sangeet &
+  Reception card and just the bride's Sangeet card, for the evening-only
+  invitations
 - `invitationSides`: what differs between the invitations: which list of
   celebrations, the dates, and the RSVP page (see below)
 - `copy`: every heading and sentence on the site, including the share message
@@ -102,6 +105,7 @@ The same site holds both invitations. Send each family its own link:
 | Groom's (sent by Monil's family) | `https://your-site/` | `events` | `invitationSides.groom.rsvpCard` |
 | Bride's (sent by Steffi's family) | `https://your-site/bride/` | `brideEvents` | `invitationSides.bride.rsvpCard` |
 | Sangeet & Reception only (sent by Monil's family) | `https://your-site/reception/` | `receptionEvents` | the groom's |
+| Sangeet only (sent by Steffi's family) | `https://your-site/bride-reception/` | `brideReceptionEvents` | the bride's |
 
 Everything else is shared: the envelope, couple, families, photos, countdown,
 venue and closing. Within each invitation, the celebrations, the
@@ -119,6 +123,16 @@ for the Sangeet & Reception of"), the line above the card, and `dates`, so the
 envelope, footer and link preview say **23 January 2027** and the countdown runs
 to 7:00 PM. The Sangeet & Reception card itself is the one in `events`.
 
+**The bride's Sangeet invitation** does the same for the bride's family: it is
+the bride's invitation (Steffi first, the formal opening, her families, photos,
+RSVP page with its contacts, and "With Love, Khatol Family") with only her
+Sangeet card, exactly as in `brideEvents`, at 7:15 PM. Its settings are in
+`invitationSides.brideReception`, and it copies `familyInvitations.bride`.
+
+Each version needs its own one-word folder (`bride/`, `reception/`,
+`bride-reception/`): the page works out its version from the last folder in the
+address, so `bride/reception/` would open the groom's Sangeet & Reception.
+
 **The RSVP page** comes after the RSVP form and is set like the last page of a
 printed card. It has three parts:
 
@@ -133,8 +147,8 @@ An invitation whose `rsvpCard` is `null` simply doesn't show the RSVP page. The
 groom's is `null` until his family's details are added.
 
 How it works: the build writes `dist/index.html` (groom's),
-`dist/bride/index.html` (bride's) and `dist/reception/index.html` (Sangeet &
-Reception's). All run the same app, and the page marks which invitation it is.
+`dist/bride/index.html` (bride's), `dist/reception/index.html` (groom's Sangeet
+& Reception) and `dist/bride-reception/index.html` (bride's Sangeet). All run the same app, and the page marks which invitation it is.
 Because they are real files, every host serves them and WhatsApp shows a
 preview for each link.
 
@@ -266,7 +280,8 @@ RSVPs are added as rows to a Google Sheet that you own, with these columns:
 | --- | --- | --- | --- | --- | --- |
 
 **Invited By** shows which link the guest replied from: "Groom's Family",
-"Bride's Family" or "Groom's Family · Sangeet & Reception". All invitations
+"Bride's Family", "Groom's Family · Sangeet & Reception" or
+"Bride's Family · Sangeet". All invitations
 share one sheet, so each family can filter by this column.
 
 No passwords or keys are stored in the website. The web address of the script
@@ -381,7 +396,8 @@ calendar file type.
 ### GitHub Pages
 
 The live site is at <https://monildhing.github.io/monil-steffi-wedding-invitation/>
-(the bride's invitation at `…/bride/`, the Sangeet & Reception's at `…/reception/`).
+(the bride's invitation at `…/bride/`, the groom's Sangeet & Reception at
+`…/reception/` and the bride's Sangeet at `…/bride-reception/`).
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) tests, builds and
 publishes it on every push to `main`. It sets `VITE_BASE_PATH` and `VITE_SITE_URL`
 from the Pages settings, so they also follow a custom domain.
@@ -399,7 +415,7 @@ permission.
 
 ### After deploying
 
-- Open **all three** links (`/`, `/bride/` and `/reception/`) on a phone, both from WhatsApp and in a
+- Open **all four** links (`/`, `/bride/`, `/reception/` and `/bride-reception/`) on a phone, both from WhatsApp and in a
   normal browser. Tap through the envelope, add the events to your calendar,
   and send a test RSVP from each. Check that the **Invited By** column says the
   right family, then delete the test rows.
@@ -421,8 +437,8 @@ permission.
 ## Calendar files
 
 `npm run build` writes ready-made `.ics` files for each invitation: the groom's in
-`dist/calendar/`, the bride's in `dist/calendar/bride/` and the Sangeet &
-Reception's in `dist/calendar/reception/`. Each has one file with all its events
+`dist/calendar/`, the bride's in `dist/calendar/bride/`, and the evening-only
+ones in `dist/calendar/reception/` and `dist/calendar/bride-reception/`. Each has one file with all its events
 and one for each event. They're created from `src/config/wedding.ts`.
 The site shows a single **Add All Events to Calendar** button, in the Save the Date
 section, which opens the all-events file. On iPhone it opens the "Add to Calendar"

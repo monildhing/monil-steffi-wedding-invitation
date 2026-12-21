@@ -14,8 +14,8 @@
  *
  *  Columns: Timestamp | Guest Name | Attendance | Number of Guests | Message | Invited By
  *  ("Invited By" says which invitation the guest replied from: the groom's
- *  family's link, the bride's family's link, or the groom's family's
- *  Sangeet & Reception link.)
+ *  family's link, the bride's family's link, or either family's link to the
+ *  evening alone: the groom's Sangeet & Reception or the bride's Sangeet.)
  *
  *  Already set up an earlier version? Paste this file in, then
  *  Deploy → Manage deployments → edit → Version: New version → Deploy.
@@ -31,7 +31,12 @@ const HEADERS = ['Timestamp', 'Guest Name', 'Attendance', 'Number of Guests', 'M
 const TIME_ZONE = 'Asia/Kolkata';
 const LIMITS = { name: 80, message: 600, guests: 10 };
 const ATTENDANCE = { accept: 'Joyfully Accept', decline: 'Regretfully Decline' };
-const SIDES = { groom: "Groom's Family", bride: "Bride's Family", reception: "Groom's Family · Sangeet & Reception" };
+const SIDES = {
+  groom: "Groom's Family",
+  bride: "Bride's Family",
+  reception: "Groom's Family · Sangeet & Reception",
+  brideReception: "Bride's Family · Sangeet",
+};
 
 /** Receives an RSVP (form-encoded POST from the website). */
 function doPost(e) {
