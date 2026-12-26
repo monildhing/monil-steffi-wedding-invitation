@@ -8,10 +8,12 @@ message. It opens with a golden envelope, then shows the Ganesha blessing, the c
 and their families, a live countdown, all seven celebrations, the venue map,
 calendar files and an RSVP that saves to Google Sheets.
 
-There are **four versions of the invitation**: the groom's at the site's main
-address, the bride's at the same address plus `/bride/`, and an invitation from
+There are **five versions of the invitation**: the groom's at the site's main
+address, the bride's at the same address plus `/bride/`, an invitation from
 each family to the evening alone: the groom's **Sangeet & Reception** at
-`/reception/` and the bride's **Sangeet** at `/bride-reception/`.
+`/reception/` and the bride's **Sangeet** at `/bride-reception/`, and the
+bride's family's invitation to the **Wedding** on 24 January alone at
+`/bride-wedding/`.
 Each has its own list of celebrations (see
 [Groom's and bride's invitations](#grooms-and-brides-invitations)).
 
@@ -50,8 +52,9 @@ npm run dev
 
 Open http://localhost:5173 for the groom's invitation,
 http://localhost:5173/bride/ for the bride's, http://localhost:5173/reception/
-for the groom's Sangeet & Reception and http://localhost:5173/bride-reception/
-for the bride's Sangeet. To try it on your phone, connect it to the same Wi-Fi
+for the groom's Sangeet & Reception, http://localhost:5173/bride-reception/
+for the bride's Sangeet and http://localhost:5173/bride-wedding/ for the
+bride's Wedding. To try it on your phone, connect it to the same Wi-Fi
 and run `npm run dev -- --host`, then open the "Network" address it prints.
 
 During development the RSVP form runs in **demo mode**. Responses are kept in your
@@ -88,6 +91,8 @@ Components never hard-code wedding details, so this is the only file you edit:
 - `receptionEvents` and `brideReceptionEvents`: just the groom's Sangeet &
   Reception card and just the bride's Sangeet card, for the evening-only
   invitations
+- `brideWeddingEvents`: just the bride's Barat Aagman card, titled "Wedding",
+  for the bride's Wedding invitation
 - `invitationSides`: what differs between the invitations: which list of
   celebrations, the dates, and the RSVP page (see below)
 - `copy`: every heading and sentence on the site, including the share message
@@ -106,6 +111,7 @@ The same site holds both invitations. Send each family its own link:
 | Bride's (sent by Steffi's family) | `https://your-site/bride/` | `brideEvents` | `invitationSides.bride.rsvpCard` |
 | Sangeet & Reception only (sent by Monil's family) | `https://your-site/reception/` | `receptionEvents` | the groom's |
 | Sangeet only (sent by Steffi's family) | `https://your-site/bride-reception/` | `brideReceptionEvents` | the bride's |
+| Wedding only, 24 January (sent by Steffi's family) | `https://your-site/bride-wedding/` | `brideWeddingEvents` | the bride's |
 
 Everything else is shared: the envelope, couple, families, photos, countdown,
 venue and closing. Within each invitation, the celebrations, the
@@ -129,8 +135,18 @@ RSVP page with its contacts, and "With Love, Khatol Family") with only her
 Sangeet card, exactly as in `brideEvents`, at 7:15 PM. Its settings are in
 `invitationSides.brideReception`, and it copies `familyInvitations.bride`.
 
+**The bride's Wedding invitation** is for guests invited to the wedding on
+24 January only. It is the bride's invitation (Steffi first, the formal
+opening, her families, the couple's portrait, RSVP page with its contacts, and
+"With Love, Khatol Family") without the "Moments" gallery and with only her
+Barat Aagman card, renamed **Wedding**, at 11:15 AM with lunch. The card's
+time, words and artwork come from `brideEvents`, so a change there shows on
+both; only its title differs. Its settings are in `invitationSides.brideWedding`:
+the line above the card and `dates`, so the envelope, footer and link preview
+say **24 January 2027** and the countdown runs to 11:15 AM.
+
 Each version needs its own one-word folder (`bride/`, `reception/`,
-`bride-reception/`): the page works out its version from the last folder in the
+`bride-reception/`, `bride-wedding/`): the page works out its version from the last folder in the
 address, so `bride/reception/` would open the groom's Sangeet & Reception.
 
 **The RSVP page** comes after the RSVP form and is set like the last page of a
@@ -148,7 +164,8 @@ groom's is `null` until his family's details are added.
 
 How it works: the build writes `dist/index.html` (groom's),
 `dist/bride/index.html` (bride's), `dist/reception/index.html` (groom's Sangeet
-& Reception) and `dist/bride-reception/index.html` (bride's Sangeet). All run the same app, and the page marks which invitation it is.
+& Reception), `dist/bride-reception/index.html` (bride's Sangeet) and
+`dist/bride-wedding/index.html` (bride's Wedding). All run the same app, and the page marks which invitation it is.
 Because they are real files, every host serves them and WhatsApp shows a
 preview for each link.
 
@@ -205,7 +222,8 @@ small versions from `images/gallery/thumbs/`; the full photo loads only when
 tapped. After adding a photo, run `npm run optimize-images` to make its small
 version. The two evening-only invitations (`/reception/` and `/bride-reception/`)
 leave the gallery out, and show the mehndi prayer photo under the couple's
-names instead of their portrait: set `gallery` and `couplePhoto` in
+names instead of their portrait. The bride's Wedding invitation
+(`/bride-wedding/`) leaves the gallery out too, but keeps the portrait: set `gallery` and `couplePhoto` in
 `invitationSides` in [`src/config/wedding.ts`](src/config/wedding.ts) to change
 that.
 
@@ -284,8 +302,8 @@ RSVPs are added as rows to a Google Sheet that you own, with these columns:
 | --- | --- | --- | --- | --- | --- |
 
 **Invited By** shows which link the guest replied from: "Groom's Family",
-"Bride's Family", "Groom's Family · Sangeet & Reception" or
-"Bride's Family · Sangeet". All invitations
+"Bride's Family", "Groom's Family · Sangeet & Reception",
+"Bride's Family · Sangeet" or "Bride's Family · Wedding". All invitations
 share one sheet, so each family can filter by this column.
 
 No passwords or keys are stored in the website. The web address of the script
@@ -401,7 +419,8 @@ calendar file type.
 
 The live site is at <https://monildhing.github.io/monil-steffi-wedding-invitation/>
 (the bride's invitation at `…/bride/`, the groom's Sangeet & Reception at
-`…/reception/` and the bride's Sangeet at `…/bride-reception/`).
+`…/reception/`, the bride's Sangeet at `…/bride-reception/` and the bride's
+Wedding at `…/bride-wedding/`).
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) tests, builds and
 publishes it on every push to `main`. It sets `VITE_BASE_PATH` and `VITE_SITE_URL`
 from the Pages settings, so they also follow a custom domain.
@@ -419,7 +438,7 @@ permission.
 
 ### After deploying
 
-- Open **all four** links (`/`, `/bride/`, `/reception/` and `/bride-reception/`) on a phone, both from WhatsApp and in a
+- Open **all five** links (`/`, `/bride/`, `/reception/`, `/bride-reception/` and `/bride-wedding/`) on a phone, both from WhatsApp and in a
   normal browser. Tap through the envelope, add the events to your calendar,
   and send a test RSVP from each. Check that the **Invited By** column says the
   right family, then delete the test rows.
@@ -441,8 +460,9 @@ permission.
 ## Calendar files
 
 `npm run build` writes ready-made `.ics` files for each invitation: the groom's in
-`dist/calendar/`, the bride's in `dist/calendar/bride/`, and the evening-only
-ones in `dist/calendar/reception/` and `dist/calendar/bride-reception/`. Each has one file with all its events
+`dist/calendar/`, the bride's in `dist/calendar/bride/`, the evening-only
+ones in `dist/calendar/reception/` and `dist/calendar/bride-reception/`, and the
+bride's Wedding one in `dist/calendar/bride-wedding/`. Each has one file with all its events
 and one for each event. They're created from `src/config/wedding.ts`.
 The site shows a single **Add All Events to Calendar** button, in the Save the Date
 section, which opens the all-events file. On iPhone it opens the "Add to Calendar"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brideEvents, brideReceptionEvents, datesOf, events, invitationSides, receptionEvents, scheduleOf } from '../config/wedding';
+import { brideEvents, brideReceptionEvents, brideWeddingEvents, datesOf, events, invitationSides, receptionEvents, scheduleOf } from '../config/wedding';
 import { ALL_EVENTS_FILE, buildCalendar, calendarFiles, escapeText, foldLine, googleCalendarUrl } from './calendar';
 
 const STAMP = new Date('2026-12-01T00:00:00Z');
@@ -65,8 +65,18 @@ describe('iCalendar output', () => {
     expect(names).toContain(`reception/${ALL_EVENTS_FILE}`);
     expect(names).toContain('reception/sangeet-reception.ics');
     expect(names).toContain('bride-reception/sangeet.ics');
+    expect(names).toContain('bride-wedding/wedding.ics');
     expect(files).toHaveLength(
-      scheduleOf(events).length + 1 + brideEvents.length + 1 + receptionEvents.length + 1 + brideReceptionEvents.length + 1,
+      scheduleOf(events).length +
+        1 +
+        brideEvents.length +
+        1 +
+        receptionEvents.length +
+        1 +
+        brideReceptionEvents.length +
+        1 +
+        brideWeddingEvents.length +
+        1,
     );
     expect(new Set(names).size).toBe(names.length);
     for (const file of files.filter((f) => !f.fileName.endsWith(ALL_EVENTS_FILE))) {
@@ -219,7 +229,51 @@ describe("the bride's Sangeet invitation", () => {
     expect(uids(bride).filter((uid) => uids(evening).includes(uid))).toEqual([]);
   });
 
-  it('gives every invitation its own folder name, so no address can open the wrong one', () => {
+});
+
+describe("the bride's Wedding invitation", () => {
+  const files = calendarFiles({ dtstamp: STAMP, siteUrl: 'https://example.com' });
+  const bride = unfold(files.find((f) => f.fileName === `bride/${ALL_EVENTS_FILE}`)!.content);
+  const wedding = unfold(files.find((f) => f.fileName === `bride-wedding/${ALL_EVENTS_FILE}`)!.content);
+  const side = invitationSides.brideWedding;
+  const baratAagman = brideEvents.find((event) => event.id === 'barat-aagman')!;
+
+  it("holds the bride's Barat Aagman card, titled Wedding, has no gallery, and is otherwise the bride's invitation", () => {
+    expect(brideWeddingEvents).toEqual([{ ...baratAagman, id: 'wedding', title: 'Wedding' }]);
+    expect(baratAagman.title).toBe('Barat Aagman');
+    expect(side.path).toBe('bride-wedding/');
+    expect(side.order).toEqual(['bride', 'groom']);
+    expect(side.opening).toBe('formal');
+    expect(side.host).toBe('Khatol Family');
+    expect(side.hostInvite).toBe(invitationSides.bride.hostInvite);
+    expect(side.gallery).toBe(false);
+    expect(side.couplePhoto).toBe('couple');
+    expect(side.rsvpCard).toBe(invitationSides.bride.rsvpCard);
+    expect(side.familiesSignoff).toBe('Khatol Family');
+  });
+
+  it('counts down to 11:15 AM on 24 January', () => {
+    expect(new Date(datesOf(side).countdownTarget).toISOString()).toBe('2027-01-24T05:45:00.000Z');
+    expect(datesOf(side).label).toBe('24 January 2027');
+  });
+
+  it("publishes the one event as Wedding, links back to its page and never shares a UID with the bride's", () => {
+    expect(files.filter((f) => f.fileName.startsWith('bride-wedding/')).map((f) => f.fileName)).toEqual([
+      `bride-wedding/${ALL_EVENTS_FILE}`,
+      'bride-wedding/wedding.ics',
+    ]);
+    expect(wedding.split('\r\n').filter((l) => l.startsWith('DTSTART;'))).toEqual(['DTSTART;TZID=Asia/Kolkata:20270124T111500']);
+    expect(wedding).toContain("SUMMARY:Wedding · Steffi & Monil's Wedding");
+    expect(wedding).not.toContain('Aagman');
+    expect(wedding).toContain('URL:https://example.com/bride-wedding/');
+    const uids = (ics: string) => ics.split('\r\n').filter((l) => l.startsWith('UID:'));
+    expect(uids(wedding)).toEqual(['UID:brideWedding-wedding-20270124@monil-steffi-wedding.invite']);
+    expect(uids(bride).filter((uid) => uids(wedding).includes(uid))).toEqual([]);
+  });
+});
+
+describe('every invitation', () => {
+  it('gets its own folder name, so no address can open the wrong one', () => {
     const folders = Object.values(invitationSides).map((s) => s.path);
     expect(new Set(folders).size).toBe(folders.length);
     for (const path of folders.filter(Boolean)) expect(path).toMatch(/^[\w-]+\/$/);

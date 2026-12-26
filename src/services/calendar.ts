@@ -5,7 +5,8 @@
  * This module is pure (no browser APIs): the Vite build imports it to write
  * static files to /calendar/*.ics (groom's invitation),
  * /calendar/bride/*.ics (bride's), /calendar/reception/*.ics (groom's Sangeet &
- * Reception) and /calendar/bride-reception/*.ics (bride's Sangeet), which open reliably in mobile
+ * Reception), /calendar/bride-reception/*.ics (bride's Sangeet) and
+ * /calendar/bride-wedding/*.ics (bride's Wedding), which open reliably in mobile
  * browsers and in-app browsers such as WhatsApp's (blob downloads often don't).
  *
  * Events are published with a start time only. Per RFC 5545 §3.6.1 an event

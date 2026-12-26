@@ -184,7 +184,7 @@ export function OrnateEventCard({ event, index, total }: { event: WeddingEvent; 
                 </span>
               </>
             ) : (
-              // The only celebration on its invitation (an evening-only one): a lotus, not "01 of 01".
+              // The only celebration on its invitation (an evening-only one, or the bride's Wedding one): a lotus, not "01 of 01".
               <LotusMark className="w-[52%]" color="#641F32" />
             )}
             <Diamond className="mt-[3px] size-[5px]" color={GOLD} />

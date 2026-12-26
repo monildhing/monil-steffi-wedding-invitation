@@ -14,8 +14,9 @@
  *
  *  Columns: Timestamp | Guest Name | Attendance | Number of Guests | Message | Invited By
  *  ("Invited By" says which invitation the guest replied from: the groom's
- *  family's link, the bride's family's link, or either family's link to the
- *  evening alone: the groom's Sangeet & Reception or the bride's Sangeet.)
+ *  family's link, the bride's family's link, either family's link to the
+ *  evening alone: the groom's Sangeet & Reception or the bride's Sangeet,
+ *  or the bride's family's link to the Wedding on 24 January alone.)
  *
  *  Already set up an earlier version? Paste this file in, then
  *  Deploy → Manage deployments → edit → Version: New version → Deploy.
@@ -36,6 +37,7 @@ const SIDES = {
   bride: "Bride's Family",
   reception: "Groom's Family · Sangeet & Reception",
   brideReception: "Bride's Family · Sangeet",
+  brideWedding: "Bride's Family · Wedding",
 };
 
 /** Receives an RSVP (form-encoded POST from the website). */

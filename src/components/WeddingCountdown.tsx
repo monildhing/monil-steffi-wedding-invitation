@@ -15,10 +15,10 @@ const UNITS = [
 ] as const;
 
 const target = new Date(activeDates.countdownTarget);
-/** "23 January 2027 · 9:15 AM IST" (the evening's start on an evening-only invitation). */
+/** "23 January 2027 · 9:15 AM IST" (that celebration's start on a single-celebration invitation, e.g. 24 January 2027 · 11:15 AM IST on the bride's Wedding). */
 const startsAt = `${formatDayMonthYear(target)} · ${formatTime(target)} IST`;
 
-/** Section 4 — live countdown to the invitation's first celebration: 23 January 2027, 9:15 AM IST (or that evening). */
+/** Section 4 — live countdown to the invitation's first celebration: 23 January 2027, 9:15 AM IST (or that invitation's one celebration). */
 export function WeddingCountdown() {
   const { parts, phase } = useCountdown(activeDates.countdownTarget, wedding.celebrationsEnd);
 

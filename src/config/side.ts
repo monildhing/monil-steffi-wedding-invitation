@@ -1,9 +1,11 @@
 /**
  * Which invitation this page is: the groom's, the bride's, or one family's
- * evening-only invitation (the groom's Sangeet & Reception, the bride's Sangeet).
+ * invitation to a single celebration (the groom's Sangeet & Reception, the
+ * bride's Sangeet, the bride's Wedding).
  *
  * The build writes one page per side (index.html, bride/index.html,
- * reception/index.html and bride-reception/index.html, see vite.config.ts) and marks each with
+ * reception/index.html, bride-reception/index.html and bride-wedding/index.html,
+ * see vite.config.ts) and marks each with
  * <html data-side="…">. Components read `activeSide` for anything that differs
  * between them: the celebrations, the dates, the RSVP page, calendar files and
  * the link guests share.

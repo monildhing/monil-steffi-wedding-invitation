@@ -11,7 +11,7 @@ import { SectionHeading } from './ui/SectionHeading';
 /** This invitation's schedule, one line per ritual, and the days it falls on. */
 const schedule = scheduleOf(activeSide.events);
 const days = celebrationDays.filter((day) => schedule.some((event) => event.day === day.day));
-/** An evening-only invitation has one celebration, so one calendar entry. */
+/** A single-celebration invitation (an evening-only one, or the bride's Wedding) has one calendar entry. */
 const single = schedule.length === 1;
 
 /** Section 7 — Save the Date: the full schedule as calendar files. */

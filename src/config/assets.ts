@@ -65,7 +65,7 @@ export interface GalleryPhoto extends ImageAsset {
  * Shown in the "Moments" section, in this order; tap a photo to see it full
  * screen. Run `npm run optimize-images` after adding one: it also makes the
  * small grid version in images/gallery/thumbs/. The section stays hidden until
- * at least one photo exists, and on the evening-only invitations (`gallery`
+ * at least one photo exists, and on the evening-only and Wedding-only invitations (`gallery`
  * in `invitationSides`).
  */
 export const gallery: GalleryPhoto[] = [
@@ -73,7 +73,7 @@ export const gallery: GalleryPhoto[] = [
   { src: 'images/gallery/painted-gateway.webp', alt: 'Monil and Steffi walking hand in hand past a painted gateway', size: 'tall', focus: '50% 60%' },
   { src: 'images/gallery/painted-walls.webp', alt: 'Monil and Steffi smiling in front of colourful painted walls', size: 'small', focus: '45% 40%' },
   { src: 'images/gallery/mehndi-prayer.webp', alt: 'Hands with bridal mehndi folded in prayer', size: 'small', focus: '45% 50%' },
-  // The last two are on the bride's invitation only (her Sangeet one has no gallery).
+  // The last two are on the bride's invitation only (her Sangeet and Wedding ones have no gallery).
   { src: 'images/gallery/hawa-mahal.webp', alt: 'Monil and Steffi walking in front of Hawa Mahal', size: 'tall', focus: '50% 65%', sides: ['bride'] },
   { src: 'images/gallery/painted-courtyard.webp', alt: 'Monil and Steffi holding hands in a painted courtyard', size: 'tall', focus: '50% 70%', sides: ['bride'] },
 ];
@@ -200,4 +200,5 @@ export const music: Record<InvitationSideId, MusicTrack> = {
   bride: mangalRang,
   reception: mangalRang,
   brideReception: mangalRang,
+  brideWedding: mangalRang,
 };

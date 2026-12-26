@@ -9,7 +9,8 @@ import { CALENDAR_DIR, calendarFiles } from './src/services/calendar.ts';
 /**
  * Writes the wedding calendar (.ics) files at build time — for each invitation,
  * one for all its events and one per event (the bride's in calendar/bride/,
- * the evening-only ones in calendar/reception/ and calendar/bride-reception/) —
+ * the single-celebration ones in calendar/reception/, calendar/bride-reception/
+ * and calendar/bride-wedding/) —
  * and serves the same files from memory during `vite dev`.
  * Static files open far more reliably on phones and inside WhatsApp's in-app
  * browser than files generated on the fly in JavaScript.
@@ -38,8 +39,9 @@ function weddingCalendarFiles(siteUrl: string): Plugin {
 
 /**
  * One page per invitation: index.html is the groom's, bride/index.html the
- * bride's, reception/index.html the groom's Sangeet & Reception and
- * bride-reception/index.html the bride's Sangeet. All run the same
+ * bride's, reception/index.html the groom's Sangeet & Reception,
+ * bride-reception/index.html the bride's Sangeet and bride-wedding/index.html
+ * the bride's Wedding. All run the same
  * app; <html data-side> tells it which invitation it is (src/config/side.ts). They are real files rather than a redirect, so
  * every host serves them and WhatsApp's link preview reads the right page.
  *
@@ -59,7 +61,7 @@ function invitationPages(siteUrl: string, base: string, isBuild: boolean): Plugi
       .replaceAll(`${groom.firstName} &amp; ${bride.firstName}`, `${bride.firstName} &amp; ${groom.firstName}`);
   };
 
-  /** index.html gives the whole wedding's dates ("23–24 January 2027"); a side with its own (an evening-only one) gets them instead. */
+  /** index.html gives the whole wedding's dates ("23–24 January 2027"); a side with its own (a single-celebration one) gets them instead. */
   const sideDates = (html: string, side: InvitationSide) => {
     const { label } = datesOf(side);
     if (label === wedding.datesLabel) return html;
@@ -88,7 +90,7 @@ function invitationPages(siteUrl: string, base: string, isBuild: boolean): Plugi
     // Runs after Vite has written index.html, so generateBundle can copy it.
     enforce: 'post',
     configureServer(server) {
-      // In development, /bride/, /reception/ and /bride-reception/ are the same index.html, prepared for that side.
+      // In development, /bride/, /reception/, /bride-reception/ and /bride-wedding/ are the same index.html, prepared for that side.
       server.middlewares.use(async (req, res, next) => {
         const url = req.url ?? '';
         if (!sideForUrl(url)) return next();

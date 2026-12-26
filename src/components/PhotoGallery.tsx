@@ -33,7 +33,7 @@ const photos: Photo[] = (activeSide.gallery ? gallery : []).flatMap((photo) => {
 /**
  * "Our Story in Frames": the couple's photographs in a two-column grid.
  * The grid loads small versions; the full photo loads only when a guest taps
- * one. Hidden on the evening-only invitations (`gallery: false`) and until at
+ * one. Hidden on the evening-only and Wedding-only invitations (`gallery: false`) and until at
  * least one photo exists.
  */
 export function PhotoGallery() {
